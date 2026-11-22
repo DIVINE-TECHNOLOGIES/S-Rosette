@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" role="img" aria-label="Product photo placeholder">
+  <rect width="600" height="750" fill="#efe6d7"/>
+  <rect x="190" y="130" width="220" height="440" rx="34" fill="none" stroke="#b69a59" stroke-width="3" stroke-dasharray="8 8"/>
+  <text x="300" y="360" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#73543e">Product photo</text>
+  <text x="300" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#73543e">placeholder</text>
+</svg>

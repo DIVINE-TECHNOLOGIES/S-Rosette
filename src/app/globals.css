@@ -1,26 +1,102 @@
 @import "tailwindcss";
 
+/* Design tokens — starting palette from the spec; adjust after client approval. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ivory: #f8f4ec;
+  --cream: #efe6d7;
+  --butter: #e5d27a;
+  --sage: #9ba58a;
+  --cocoa: #73543e;
+  --gold: #b69a59;
+  --ink: #29251f;
+  --line: #ddd3c2;
+  --danger: #9b3b2e;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ivory: var(--ivory);
+  --color-cream: var(--cream);
+  --color-butter: var(--butter);
+  --color-sage: var(--sage);
+  --color-cocoa: var(--cocoa);
+  --color-gold: var(--gold);
+  --color-ink: var(--ink);
+  --color-line: var(--line);
+  --color-danger: var(--danger);
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'DM Sans Variable', system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--ivory);
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: 'DM Sans Variable', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: var(--cocoa);
+  letter-spacing: -0.01em;
+}
+
+/* Accessible, visible keyboard focus */
+:focus-visible {
+  outline: 2px solid var(--cocoa);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.field {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: #fffdf8;
+  padding: 0.65rem 0.8rem;
+  font-size: 0.95rem;
+  border-radius: 2px;
+}
+.field:focus {
+  border-color: var(--cocoa);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--cocoa);
+  color: var(--ivory);
+  padding: 0.75rem 1.4rem;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  border-radius: 2px;
+  transition: background 0.2s;
+}
+.btn:hover:not(:disabled) {
+  background: var(--ink);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-outline {
+  background: transparent;
+  color: var(--cocoa);
+  border: 1px solid var(--cocoa);
+}
+.btn-outline:hover:not(:disabled) {
+  background: var(--cocoa);
+  color: var(--ivory);
 }
