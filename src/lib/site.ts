@@ -3,8 +3,7 @@
  * (section 16) and must be confirmed by the client — do not invent real ones.
  */
 export const siteConfig = {
-  /** Final brand name is TBC. */
-  name: "[Brand Name]",
+  name: "S.Rosette",
   tagline: "Handcrafted phone cases",
   /** Hero copy is "possible copy — client must approve" per spec 2.5. */
   hero: {

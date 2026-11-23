@@ -74,8 +74,8 @@ export function ShopView({
     <div className="mx-auto max-w-6xl px-4 py-10">
       <h1 className="text-4xl">{title}</h1>
 
-      <form method="get" action={basePath} className="mt-6 grid gap-3 border border-line bg-cream p-4 sm:grid-cols-2 lg:grid-cols-6">
-        <label className="lg:col-span-2">
+      <form method="get" action={basePath} className="mt-6 grid grid-cols-2 gap-3 border border-line bg-cream p-4 lg:grid-cols-6">
+        <label className="col-span-2">
           <span className="mb-1 block text-xs">Search</span>
           <input name="q" defaultValue={filters.q} className="field" placeholder="Name or tag" />
         </label>
@@ -119,7 +119,7 @@ export function ShopView({
           <input type="checkbox" name="stock" value="1" defaultChecked={filters.inStockOnly} />
           In stock only
         </label>
-        <div className="flex gap-2 sm:col-span-2 lg:col-span-1">
+        <div className="col-span-2 flex gap-2 lg:col-span-1">
           <button type="submit" className="btn">Apply</button>
           <Link href={basePath} className="btn btn-outline">Reset</Link>
         </div>
