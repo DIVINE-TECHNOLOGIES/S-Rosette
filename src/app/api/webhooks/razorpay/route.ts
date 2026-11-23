@@ -34,7 +34,8 @@ export async function POST(req: Request) {
   const eventId = req.headers.get("x-razorpay-event-id");
   if (!eventId) return json({ ok: false, code: "missing_event_id" }, 400);
 
-  const db = createServiceClient();
+  // Created lazily: events we don't handle are acknowledged without touching the DB.
+  const getDb = () => createServiceClient();
   const payment = body.payload?.payment?.entity;
   // Store only what we need — never the full payload (card/UPI/contact data).
   const summary = { event: body.event, payment_id: payment?.id ?? null, status: payment?.status ?? null };
@@ -45,7 +46,7 @@ export async function POST(req: Request) {
     case "payment.captured":
     case "order.paid": {
       if (payment?.order_id && payment.status === "captured") {
-        ({ error } = await db.rpc("record_payment_captured", {
+        ({ error } = await getDb().rpc("record_payment_captured", {
           p_razorpay_order_id: payment.order_id,
           p_razorpay_payment_id: payment.id,
           p_amount: payment.amount,
@@ -58,7 +59,7 @@ export async function POST(req: Request) {
     }
     case "payment.failed": {
       if (payment?.order_id) {
-        ({ error } = await db.rpc("record_payment_failed", {
+        ({ error } = await getDb().rpc("record_payment_failed", {
           p_razorpay_order_id: payment.order_id,
           p_event_id: eventId,
           p_event_type: body.event,
@@ -70,7 +71,7 @@ export async function POST(req: Request) {
     case "refund.processed": {
       const refund = body.payload?.refund?.entity;
       if (refund) {
-        ({ error } = await db.rpc("record_payment_refunded", {
+        ({ error } = await getDb().rpc("record_payment_refunded", {
           p_razorpay_payment_id: refund.payment_id,
           p_amount: refund.amount,
           p_event_id: eventId,
