@@ -21,6 +21,7 @@ type CreateOrderResponse =
       ok: true;
       orderNumber: string;
       token: string;
+      paid?: boolean;
       razorpay?: { keyId: string; orderId: string; amount: number; currency: string };
       mockPayment?: boolean;
     }
@@ -141,6 +142,12 @@ export function CheckoutForm() {
       const successUrl = `/order/success?o=${encodeURIComponent(data.orderNumber)}&t=${encodeURIComponent(data.token)}`;
 
       if (method === "cod") {
+        clear();
+        router.push(successUrl);
+        return;
+      }
+
+      if (data.paid) {
         clear();
         router.push(successUrl);
         return;
