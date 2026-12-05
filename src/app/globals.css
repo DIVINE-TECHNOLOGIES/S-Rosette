@@ -1,21 +1,29 @@
 @import "tailwindcss";
 
-/* Design tokens — starting palette from the spec; adjust after client approval. */
+/*
+  LUXE THEME: plum + rose gold.
+  Two plums for surfaces, two rose golds for type. Change these four lines to retune the whole site.
+*/
 :root {
-  /* Clean, high-contrast retail palette. Token names kept so every page inherits it. */
-  --ivory: #fdf6f3; --cream: #f6e4de; --cocoa: #5a3a3a; --ink: #6b4a4a; --line: #ecd5cf; --accent: #b0646f;   /* warm paper */
-  --cream: #f1e9da;   /* soft panels, image backdrops */
-  --butter: #fde68a;
-  --sage: #16a34a;
-  --cocoa: #3b2f26;   /* primary: headings, buttons */
-  --gold: #b69a59;
-  --ink: #4a3d33;
-  --line: #e2d6c1;
-  --danger: #b91c1c;
-  --accent: #5c7352;  /* sage: active nav, filters, hand-written notes */
-  --rose: #d98a96;
-  --rose-soft: #f6dcdf;
-  --accent-soft: #e6ecdc;
+  --brown-900: #241520;  /* page background */
+  --brown-700: #38212f;  /* cards, panels, inputs, footer */
+  --gold-300: #f0d9d4;   /* body text (high contrast, easy to read) */
+  --gold-500: #d4a08f;   /* headings, buttons, links, accents */
+
+  /* Token names the components already use */
+  --ivory: var(--brown-900);
+  --cream: var(--brown-700);
+  --butter: var(--gold-500);
+  --sage: var(--gold-500);
+  --cocoa: var(--gold-500);
+  --gold: var(--gold-500);
+  --ink: var(--gold-300);
+  --line: rgba(212, 160, 143, 0.28);
+  --danger: #ff8a8a;       /* clear red so errors stand out from the rose gold */
+  --accent: var(--gold-500);
+  --accent-soft: var(--brown-700);
+  --rose: var(--gold-300);
+  --rose-soft: var(--brown-700);
 }
 
 @theme inline {
@@ -32,49 +40,64 @@
   --color-rose: var(--rose);
   --color-rose-soft: var(--rose-soft);
   --color-accent-soft: var(--accent-soft);
-  --font-display: 'Barlow Condensed', 'DM Sans Variable', system-ui, sans-serif;
-  --font-serif: 'DM Sans Variable', system-ui, sans-serif;
-  --font-sans: 'DM Sans Variable', system-ui, sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Jost', system-ui, sans-serif;
 }
 
 html {
   background: var(--ivory);
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 body {
   background-color: var(--ivory);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .2 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
   color: var(--ink);
-  font-family: 'DM Sans Variable', system-ui, sans-serif;
+  font-family: 'Jost', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
+/* Headings: elegant serif, gold. Body text stays in the clear sans-serif. */
 h1,
 h2 {
-  font-family: 'Abril Fatface', 'DM Sans Variable', system-ui, sans-serif;
-  font-weight: 400;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 600;
   text-transform: none;
-  color: var(--cocoa);
-  letter-spacing: 0;
+  color: var(--gold-500);
+  letter-spacing: 0.01em;
+  line-height: 1.1;
 }
 h3 {
-  font-family: 'DM Sans Variable', system-ui, sans-serif;
+  font-family: 'Jost', system-ui, sans-serif;
   font-weight: 600;
-  color: var(--cocoa);
+  color: var(--gold-500);
 }
 .font-display {
-  font-family: 'Abril Fatface', 'DM Sans Variable', system-ui, sans-serif;
+  font-family: 'Playfair Display', Georgia, serif;
+  text-transform: none;
   letter-spacing: 0.02em;
 }
+
+/* Menu links: small, widely spaced capitals */
+header nav[aria-label="Main"] a,
+header nav[aria-label="Mobile"] a {
+  font-family: 'Jost', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+}
+header nav[aria-label="Main"] a { color: var(--gold-300); }
+header nav[aria-label="Main"] a:hover { color: var(--gold-500); }
+
 .pill {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   border-radius: 9999px;
-  background: var(--accent-soft);
+  background: transparent;
   color: var(--accent);
-  border: 1.5px dashed var(--accent);
+  border: 1px solid var(--accent);
   padding: 0.5rem 1.1rem;
   font-weight: 600;
   cursor: pointer;
@@ -84,7 +107,7 @@ h3 {
 
 /* Accessible, visible keyboard focus */
 :focus-visible {
-  outline: 2px solid var(--cocoa);
+  outline: 2px solid var(--gold-500);
   outline-offset: 2px;
 }
 
@@ -98,115 +121,129 @@ h3 {
 .field {
   width: 100%;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--brown-700);
+  color: var(--gold-300);
   padding: 0.7rem 0.9rem;
   font-size: 0.95rem;
-  border-radius: 10px;
+  border-radius: 2px;
 }
 .field:focus {
-  border-color: var(--cocoa);
+  border-color: var(--gold-500);
 }
+select option {
+  background: var(--brown-700);
+  color: var(--gold-300);
+}
+
+/* Buttons: solid gold, dark text, small spaced capitals */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background: var(--cocoa);
-  color: var(--ivory);
+  background: var(--gold-500);
+  color: var(--brown-900);
   padding: 0.8rem 1.6rem;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  border-radius: 9999px;
-  border: 2px solid var(--cocoa);
-  box-shadow: 3px 3px 0 var(--butter);
-  transition: background 0.2s, transform 0.1s, box-shadow 0.1s;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: 2px;
+  border: 1px solid var(--gold-500);
+  transition: background 0.2s;
 }
 .btn:hover:not(:disabled) {
-  background: #54453a;
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--butter);
+  background: var(--gold-300);
 }
-
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 .btn-outline {
-  box-shadow: none;
   background: transparent;
-  color: var(--cocoa);
-  border: 1.5px solid var(--cocoa);
+  color: var(--gold-500);
+  border: 1px solid var(--gold-500);
 }
 .btn-outline:hover:not(:disabled) {
-  background: var(--cocoa);
-  color: var(--ivory);
-  box-shadow: none;
+  background: var(--gold-500);
+  color: var(--brown-900);
 }
-/* Cards/panels used across the store: soft rounded corners instead of hard edges. */
+
 .card-soft {
-  border-radius: 16px;
+  border-radius: 2px;
   background: var(--cream);
 }
 
-/* ---------- Scrapbook details ---------- */
+/* ---------- Luxe details ---------- */
 .hand {
-  font-family: 'Caveat', 'DM Sans Variable', cursive;
-  font-weight: 600;
-  letter-spacing: 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   text-transform: none;
-  color: var(--accent);
-  line-height: 1.1;
+  color: var(--gold-300);
+  line-height: 1.2;
 }
+/* Product tiles: calm cards with a thin gold border (no tilt, no tape) */
 .polaroid {
   position: relative;
-  background: #ffffff;
+  background: var(--brown-700);
+  border: 1px solid var(--line);
   padding: 10px 10px 14px;
-  box-shadow: 0 1px 2px rgba(59, 47, 38, 0.18), 0 10px 20px -12px rgba(59, 47, 38, 0.35);
-  transform: rotate(var(--tilt, 0deg));
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: none;
+  transform: none;
+  transition: border-color 0.3s ease;
 }
 .polaroid:hover {
-  transform: rotate(0deg) translateY(-4px);
-  box-shadow: 0 1px 2px rgba(59, 47, 38, 0.18), 0 16px 26px -14px rgba(59, 47, 38, 0.45);
+  transform: none;
+  box-shadow: none;
+  border-color: var(--gold-500);
 }
-.scrap-grid > :nth-child(odd) { --tilt: -0.7deg; }
-.scrap-grid > :nth-child(even) { --tilt: 0.6deg; }
-.scrap-grid > :nth-child(3n) { --tilt: 0.3deg; }
-.tape {
-  position: absolute;
-  top: -11px;
-  left: 50%;
-  z-index: 2;
-  width: 82px;
-  height: 22px;
-  transform: translateX(-50%) rotate(-3deg);
-  background: rgba(229, 210, 122, 0.78);
-  clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 92% 0, 96% 10%, 100% 0, 100% 92%, 96% 100%, 92% 90%, 88% 100%, 8% 100%, 4% 90%, 0 100%);
-  pointer-events: none;
-}
-.scrap-grid > :nth-child(3n + 2) .tape { background: rgba(217, 138, 150, 0.6); transform: translateX(-50%) rotate(2deg); }
-.scrap-grid > :nth-child(3n) .tape { background: rgba(155, 165, 138, 0.7); transform: translateX(-50%) rotate(-1deg); }
+.tape { display: none; }
 .stamp {
   display: inline-block;
-  font-family: 'Caveat', cursive;
-  font-weight: 700;
-  font-size: 1.15rem;
-  color: var(--rose);
-  border: 2px dashed var(--rose);
-  background: rgba(255, 255, 255, 0.9);
-  padding: 0 0.6rem;
-  transform: rotate(-6deg);
+  font-family: 'Jost', system-ui, sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-300);
+  border: 1px solid var(--gold-500);
+  background: rgba(36, 21, 32, 0.85);
+  padding: 0.15rem 0.6rem;
+  transform: none;
 }
-.dashed-b { border-bottom: 2px dashed var(--line); }
-.scallop-top { position: relative; }
-.scallop-top::before {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; top: -10px; height: 10px;
-  background: radial-gradient(circle at 10px 100%, var(--cocoa) 10px, transparent 10.5px) repeat-x;
-  background-size: 20px 10px;
+.dashed-b { border-bottom: 1px solid var(--line); }
+
+/* ---------- Dark-theme fixes for parts of the pages that use fixed colours ---------- */
+/* Footer */
+footer {
+  background: var(--brown-700) !important;
+  color: var(--gold-300);
+  border-top: 1px solid var(--line);
 }
-@media (prefers-reduced-motion: reduce) {
-  .polaroid, .polaroid:hover { transition: none; transform: none; }
-  .btn:hover:not(:disabled) { transform: none; }
+footer [class*="text-white"] { color: var(--gold-300) !important; }
+footer [class*="border-white"] { border-color: var(--line) !important; }
+footer .scallop-top::before,
+footer.scallop-top::before { display: none; }
+footer p.font-display, footer p[class*="text-3xl"] { color: var(--gold-500) !important; }
+
+/* Any white box (menus, buttons over photos) becomes a brown panel */
+[class*="bg-white"] {
+  background-color: var(--brown-900) !important;
+  color: var(--gold-300);
 }
+/* Cart count badge: dark text on gold */
+.bg-accent { color: var(--brown-900) !important; }
+/* Pop-up (Quick view) dim background */
+dialog::backdrop { background: rgba(0, 0, 0, 0.7) !important; }
+/* The little gap ring around selected colour dots */
+*, ::before, ::after { --tw-ring-offset-color: var(--brown-900); }
+
+/* ---------- Hide the old playful decorations (so no component edits are needed) ---------- */
+main svg.absolute[aria-hidden="true"],            /* hero flowers and leaf */
+main svg[viewBox="0 0 200 12"] { display: none; }   /* wavy underlines */
+header a span.hand,
+footer span.hand:empty { display: none; }          /* flower mark next to the logo */
+[class*="border-dashed"] { border-style: solid !important; }
+/* The "All" circle: dark text on the gold fill */
+.\!bg-butter, .\!bg-butter .hand { color: var(--brown-900) !important; }
