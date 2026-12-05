@@ -1,0 +1,71 @@
+/* Welcome screen: shows once per visit on the home page. Pure CSS animation. */
+.welcome {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background-color: var(--ivory, #fbf6ee);
+    animation: welcome-out 0.9s ease 3.6s forwards;
+  }
+  .welcome-inner { position: relative; text-align: center; padding: 0 1.5rem; }
+  .welcome-hello,
+  .welcome-name,
+  .welcome-line { opacity: 0; animation: welcome-rise 1s ease forwards; }
+  .welcome-hello { animation-delay: 0.3s; font-size: 1.6rem; }
+  .welcome-name { animation-delay: 0.8s; font-size: clamp(3rem, 12vw, 6.5rem); line-height: 1.05; margin-top: 0.25rem; }
+  .welcome-line { animation-delay: 1.5s; margin-top: 1rem; font-size: 0.8rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--ink, #6a5750); }
+  .welcome-skip {
+    position: absolute;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink, #6a5750);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    opacity: 0.7;
+  }
+  .welcome-skip:hover { opacity: 1; text-decoration: underline; }
+  
+  /* Butterflies: the outer element flies along a path, the wings flap inside */
+  .bf { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
+  .bf svg { display: block; overflow: visible; }
+  .bf-a { animation: fly-a 4.2s ease-in-out forwards; }
+  .bf-b { animation: fly-b 4.2s ease-in-out forwards; }
+  .bf-c { animation: fly-c 4.2s ease-in-out forwards; }
+  .bf .wing { transform-origin: 30px 25px; animation: flap 0.32s ease-in-out infinite alternate; }
+  .bf .wing-l { animation-delay: 0s; }
+  
+  @keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(0.28); } }
+  @keyframes fly-a {
+    0%   { transform: translate(-15vw, 78vh) rotate(35deg); }
+    25%  { transform: translate(14vw, 46vh) rotate(-8deg); }
+    50%  { transform: translate(38vw, 58vh) rotate(18deg); }
+    75%  { transform: translate(70vw, 22vh) rotate(-12deg); }
+    100% { transform: translate(115vw, -12vh) rotate(25deg); }
+  }
+  @keyframes fly-b {
+    0%   { transform: translate(112vw, 64vh) rotate(-30deg); }
+    30%  { transform: translate(78vw, 30vh) rotate(10deg); }
+    60%  { transform: translate(46vw, 42vh) rotate(-18deg); }
+    100% { transform: translate(-20vw, 4vh) rotate(-25deg); }
+  }
+  @keyframes fly-c {
+    0%   { transform: translate(28vw, 112vh) rotate(-10deg); }
+    35%  { transform: translate(46vw, 62vh) rotate(12deg); }
+    65%  { transform: translate(24vw, 34vh) rotate(-14deg); }
+    100% { transform: translate(58vw, -18vh) rotate(8deg); }
+  }
+  @keyframes welcome-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes welcome-out { to { opacity: 0; visibility: hidden; } }
+  
+  @media (prefers-reduced-motion: reduce) {
+    .welcome { animation: welcome-out 0.5s ease 1.6s forwards; }
+    .bf { display: none; }
+    .welcome-hello, .welcome-name, .welcome-line { animation-duration: 0.01s; animation-delay: 0s; opacity: 1; }
+  }

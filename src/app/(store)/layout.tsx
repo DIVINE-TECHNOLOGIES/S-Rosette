@@ -1,3 +1,5 @@
+import { WelcomeIntro } from "@/components/layout/WelcomeIntro";
+import { siteConfig } from "@/lib/site";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -8,6 +10,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   const { announcement } = await getSiteContent();
   return (
     <CartProvider>
+      <WelcomeIntro name={siteConfig.name} />
       {announcement && (
         <div className="bg-cocoa px-4 py-2 text-center text-sm font-medium text-ivory" role="note">{announcement}</div>
       )}
