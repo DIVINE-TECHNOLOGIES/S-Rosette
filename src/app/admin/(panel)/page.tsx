@@ -7,23 +7,25 @@ const LOW_STOCK = 2;
 export default async function Overview() {
   const { supabase } = await requireAdmin();
   const head = { count: "exact" as const, head: true };
-  const [total, awaiting, active, low, review, captured] = await Promise.all([
+  const [total, awaiting, active, low, review, paidRows, toVerify] = await Promise.all([
     supabase.from("orders").select("id", head),
-    supabase.from("orders").select("id", head).in("order_status", ["pending", "confirmed", "processing"]),
+    supabase.from("orders").select("id", head).in("order_status", ["placed", "confirmed", "processing"]),
     supabase.from("products").select("id", head).eq("is_published", true),
     supabase.from("product_variants").select("id", head).eq("is_active", true).lte("stock_quantity", LOW_STOCK),
     supabase.from("orders").select("id", head).eq("needs_review", true),
-    // Online payments only. COD is not counted until collected AND is not a gateway capture.
-    supabase.from("orders").select("total_amount").eq("payment_method", "razorpay").eq("payment_status", "captured"),
+    // Only money confirmed by the owner (UPI approved, COD collected) counts as revenue.
+    supabase.from("payments").select("amount").eq("payment_status", "paid"),
+    supabase.from("payments").select("id", head).eq("payment_method", "upi").eq("payment_status", "submitted"),
   ]);
-  const revenue = (captured.data ?? []).reduce((n, o) => n + o.total_amount, 0);
+  const revenue = (paidRows.data ?? []).reduce((n, o) => n + o.amount, 0);
 
   const cards: [string, string | number, string?][] = [
     ["Total orders", total.count ?? 0, "/admin/orders"],
-    ["Awaiting action", awaiting.count ?? 0, "/admin/orders?status=pending"],
+    ["Awaiting action", awaiting.count ?? 0, "/admin/orders?status=placed"],
     ["Active products", active.count ?? 0, "/admin/products"],
     [`Low-stock variants (≤${LOW_STOCK})`, low.count ?? 0, "/admin/products"],
-    ["Online payments captured", formatPaise(revenue)],
+    ["UPI payments to verify", toVerify.count ?? 0, "/admin/payments?status=submitted"],
+    ["Verified revenue", formatPaise(revenue)],
   ];
 
   return (
@@ -31,7 +33,7 @@ export default async function Overview() {
       <h1 className="text-4xl">Overview</h1>
       {(review.count ?? 0) > 0 && (
         <p role="alert" className="mt-4 border border-danger p-3 text-sm text-danger">
-          {review.count} order(s) need your review (payment mismatch, duplicate payment or refund).{" "}
+          {review.count} order(s) need your review (flagged for review).{" "}
           <Link href="/admin/orders?review=1" className="underline">View</Link>
         </p>
       )}
@@ -44,7 +46,7 @@ export default async function Overview() {
           </div>
         ))}
       </div>
-      <p className="mt-4 text-xs">Revenue counts successfully captured online payments only; cash-on-delivery orders are excluded.</p>
+      <p className="mt-4 text-xs">Revenue counts only payments you have verified (UPI approved) or recorded as collected (COD).</p>
     </>
   );
 }

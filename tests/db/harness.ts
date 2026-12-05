@@ -112,6 +112,8 @@ export async function seedBasics(db: PGlite, stock = 5, price = 49900) {
      values ($1,'iPhone 15','SKU-A',$2) returning id`,
     [productId, stock],
   );
+  // Owner has configured UPI (COD is on by default).
+  await db.exec(`update public.payment_settings set upi_id='shop@okbank', business_name='S.Rosette', upi_enabled=true`);
   return { productId, variantId: v.rows[0].id, price };
 }
 
@@ -120,7 +122,7 @@ export const address = { line1: "12 Rose Lane", line2: "", landmark: "", city: "
 
 export function createOrderSql(
   key: string,
-  method: "cod" | "razorpay",
+  method: "cod" | "upi",
   lines: { variant_id: string; quantity: number; unit_price: number }[],
   shipping = 0,
   codFee = 0,

@@ -39,8 +39,7 @@ export async function loadCatalogVariants(
 export type PublicOrder = {
   orderNumber: string;
   createdAt: string;
-  paymentMethod: "razorpay" | "cod";
-  paymentStatus: string;
+  paymentMethod: "upi" | "cod";
   orderStatus: string;
   subtotal: number;
   shipping: number;
@@ -49,11 +48,18 @@ export type PublicOrder = {
   shipName: string;
   shipSummary: string;
   items: { name: string; variant: string; quantity: number; lineTotal: number }[];
+  payment: {
+    status: "pending" | "submitted" | "paid" | "rejected" | "refunded";
+    reference: string | null;
+    rejectionReason: string | null;
+    hasScreenshot: boolean;
+  };
 };
 
 /**
  * Guest-safe order lookup: requires BOTH the order number and the unguessable
- * token issued at checkout. Returns nothing otherwise.
+ * token issued at checkout. Returns nothing otherwise, so one customer can never
+ * read another customer's order or payment.
  */
 export async function getOrderForConfirmation(
   orderNumber: string,
@@ -64,17 +70,18 @@ export async function getOrderForConfirmation(
 
   const { data } = await createServiceClient()
     .from("orders")
-    .select("*, order_items(*)")
+    .select("*, order_items(*), payments(*)")
     .eq("order_number", orderNumber)
     .eq("public_token", token)
     .maybeSingle();
   if (!data) return null;
   const o = data as any;
+  const pay = Array.isArray(o.payments) ? o.payments[0] : o.payments;
+  if (!pay) return null;
   return {
     orderNumber: o.order_number,
     createdAt: o.created_at,
     paymentMethod: o.payment_method,
-    paymentStatus: o.payment_status,
     orderStatus: o.order_status,
     subtotal: o.subtotal_amount,
     shipping: o.shipping_amount,
@@ -90,5 +97,11 @@ export async function getOrderForConfirmation(
       quantity: i.quantity,
       lineTotal: i.line_total,
     })),
+    payment: {
+      status: pay.payment_status,
+      reference: pay.transaction_reference,
+      rejectionReason: pay.rejection_reason,
+      hasScreenshot: Boolean(pay.payment_screenshot_path),
+    },
   };
 }

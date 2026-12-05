@@ -16,6 +16,8 @@ export type ProductImage = {
   altText: string;
   sortOrder: number;
   isPrimary: boolean;
+  /** Colour this photo shows (matches a variant colour); null = general photo. */
+  colour: string | null;
 };
 
 export type ProductVariant = {
@@ -55,16 +57,10 @@ export type CartLine = {
   quantity: number;
 };
 
-export type PaymentMethod = "razorpay" | "cod";
-export type PaymentStatus =
-  | "pending"
-  | "authorized"
-  | "captured"
-  | "failed"
-  | "refunded"
-  | "not_applicable";
+export type PaymentMethod = "upi" | "cod";
+export type PaymentStatus = "pending" | "submitted" | "paid" | "rejected" | "refunded";
 export type OrderStatus =
-  | "pending"
+  | "placed"
   | "confirmed"
   | "processing"
   | "shipped"
@@ -72,7 +68,7 @@ export type OrderStatus =
   | "cancelled";
 
 export const ORDER_STATUSES: OrderStatus[] = [
-  "pending",
+  "placed",
   "confirmed",
   "processing",
   "shipped",

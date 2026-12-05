@@ -1,9 +1,13 @@
+import "@fontsource/abril-fatface";
 import type { Metadata } from "next";
+
 // Self-hosted via npm (Fontsource): no runtime request to Google Fonts.
-import "@fontsource/cormorant-garamond/400.css";
-import "@fontsource/cormorant-garamond/500.css";
-import "@fontsource/cormorant-garamond/600.css";
 import "@fontsource-variable/dm-sans";
+import "@fontsource/caveat/600.css";
+import "@fontsource/caveat/700.css";
+import "@fontsource/barlow-condensed/500.css";
+import "@fontsource/barlow-condensed/600.css";
+import "@fontsource/barlow-condensed/700.css";
 import "./globals.css";
 import { siteConfig, siteUrl } from "@/lib/site";
 

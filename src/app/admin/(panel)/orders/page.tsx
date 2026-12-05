@@ -4,7 +4,7 @@ import { formatPaise } from "@/lib/money";
 import { ORDER_STATUSES } from "@/types";
 
 type SP = { q?: string; status?: string; pay?: string; from?: string; review?: string };
-const PAY = ["pending", "authorized", "captured", "failed", "refunded", "not_applicable"];
+const PAY = ["pending", "submitted", "paid", "rejected", "refunded"];
 
 export default async function OrdersAdmin({ searchParams }: { searchParams: Promise<SP> }) {
   const [{ supabase }, sp] = await Promise.all([requireAdmin(), searchParams]);
@@ -41,7 +41,7 @@ export default async function OrdersAdmin({ searchParams }: { searchParams: Prom
               <td className="py-2"><Link className="underline" href={`/admin/orders/${o.id}`}>{o.order_number}</Link>{o.needs_review && <span className="ml-1 text-danger" title="Needs review">⚠</span>}</td>
               <td>{o.ship_name}<br /><span className="text-xs">{o.ship_phone}</span></td>
               <td>{formatPaise(o.total_amount)}</td>
-              <td>{o.payment_method === "cod" ? "COD" : "Online"} · {o.payment_status}</td>
+              <td>{o.payment_method === "cod" ? "COD" : "UPI"} · {o.payment_status}</td>
               <td>{o.order_status}</td>
               <td>{new Date(o.created_at).toLocaleDateString("en-IN")}</td>
             </tr>

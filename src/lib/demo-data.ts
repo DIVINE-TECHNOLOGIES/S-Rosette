@@ -38,6 +38,11 @@ export const demoCollections: Collection[] = [
 ];
 
 const MODELS = ["iPhone 14", "iPhone 15", "Samsung S23", "Samsung S24"];
+/** Base colour of each placeholder illustration, plus tinted copies for the other colours. */
+const BASE_COLOUR: Record<string, string> = {
+  "sample-1": "Butter", "sample-2": "Cream", "sample-3": "Sage", "sample-4": "Pearl",
+};
+const COLOURS = ["Butter", "Cream", "Sage", "Pearl", "Blush", "Sky"];
 const DESC =
   "Sample listing: a scrapbook-style case with layered details. Replace this text with the real product description, materials and care information.";
 
@@ -159,6 +164,11 @@ const SEEDS: Seed[] = [
 
 function makeProduct(s: Seed): Product {
   const id = `a0000000-0000-4000-8000-${String(s.n).padStart(12, "0")}`;
+  const stem = s.img.replace("/placeholders/", "").replace(".svg", "");
+  const base = BASE_COLOUR[stem];
+  // The seed's own illustration plus three tinted alternatives.
+  const alt = COLOURS.filter((c) => c !== base && ["Blush", "Sage", "Sky"].includes(c)).slice(0, 3);
+  const shades = [base, ...alt];
   return {
     id,
     name: s.name,
@@ -172,17 +182,26 @@ function makeProduct(s: Seed): Product {
     isFeatured: s.feat,
     isPublished: true,
     createdAt: new Date(2026, 0, s.n).toISOString(),
-    images: [{ id: `i-${s.n}`, url: s.img, altText: `${s.name} (sample illustration)`, sortOrder: 0, isPrimary: true }],
-    variants: MODELS.map((model, i) => ({
-      id: `b0000000-0000-4000-8000-${String(s.n * 10 + i).padStart(12, "0")}`,
-      productId: id,
-      phoneModel: model,
-      colour: null,
-      sku: `SR-${String(s.n).padStart(2, "0")}-${model.replace(/\s+/g, "").toUpperCase()}`,
-      stockQuantity: (s.n + i) % 7 === 0 ? 0 : 3 + ((s.n + i) % 4),
-      isActive: true,
-      priceOverride: null,
+    images: shades.map((c, k) => ({
+      id: `i-${s.n}-${k}`,
+      url: k === 0 ? s.img : `/placeholders/${stem}-${c.toLowerCase()}.svg`,
+      altText: `${s.name} in ${c} (sample illustration)`,
+      sortOrder: k,
+      isPrimary: k === 0,
+      colour: c,
     })),
+    variants: shades.flatMap((c, ci) =>
+      MODELS.map((model, i) => ({
+        id: `b0000000-0000-4000-8000-${String(s.n * 100 + ci * 10 + i).padStart(12, "0")}`,
+        productId: id,
+        phoneModel: model,
+        colour: c,
+        sku: `SR-${String(s.n).padStart(2, "0")}-${c.slice(0, 3).toUpperCase()}-${model.replace(/\s+/g, "").toUpperCase()}`,
+        stockQuantity: (s.n + i + ci) % 7 === 0 ? 0 : 3 + ((s.n + i + ci) % 4),
+        isActive: true,
+        priceOverride: null,
+      })),
+    ),
   };
 }
 

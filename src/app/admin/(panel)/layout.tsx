@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { robots: { index: false, follow: false } };
 
 const NAV = [
-  ["/admin", "Overview"], ["/admin/products", "Products"], ["/admin/orders", "Orders"],
+  ["/admin", "Overview"], ["/admin/products", "Products"], ["/admin/orders", "Orders"], ["/admin/payments", "Payments"], ["/admin/content", "Site content"],
   ["/admin/collections", "Collections"], ["/admin/settings", "Settings"],
 ];
 

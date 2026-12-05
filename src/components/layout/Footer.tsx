@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { siteConfig } from "@/lib/site";
+import { getBrandLogo } from "@/lib/brand-logo";
+import { getSiteContent } from "@/services/site-content";
 
 const POLICIES = [
   { href: "/shipping-policy", label: "Shipping" },
@@ -8,45 +10,60 @@ const POLICIES = [
   { href: "/terms", label: "Terms" },
   { href: "/faq", label: "FAQ" },
 ];
+const SHOP = [
+  { href: "/shop", label: "All products" },
+  { href: "/shop?sort=newest", label: "New arrivals" },
+  { href: "/about", label: "Our story" },
+  { href: "/contact", label: "Contact us" },
+];
 
-export function Footer() {
-  const c = siteConfig.contact;
+export async function Footer() {
+  const logo = getBrandLogo();
+  const c = (await getSiteContent()).contact;
+  const col = "text-sm text-white/70 hover:text-white";
   return (
-    <footer className="mt-24 bg-cocoa text-ivory">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-3">
+    <footer className="scallop-top mt-24 bg-cocoa text-white">
+      <div className="mx-auto grid max-w-[1400px] gap-10 px-4 py-14 sm:grid-cols-2 md:grid-cols-4">
         <div>
-          <p className="font-serif text-2xl">{siteConfig.name}</p>
-          <p className="mt-2 text-sm text-ivory/80">{siteConfig.tagline}</p>
+          {logo ? (
+            <span className="inline-block bg-ivory p-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={logo} alt={siteConfig.name} className="h-10 w-auto" />
+            </span>
+          ) : (
+            <p className="font-display text-3xl font-bold">{siteConfig.name}</p>
+          )}
+          <p className="hand !text-butter text-2xl">made by hand, with love ✿</p>
+          <p className="mt-3 text-sm text-white/70">{siteConfig.tagline}</p>
         </div>
-        <nav aria-label="Policies" className="text-sm">
-          <p className="mb-2 font-medium">Information</p>
-          <ul className="space-y-1">
-            {POLICIES.map((p) => (
-              <li key={p.href}>
-                <Link href={p.href} className="text-ivory/80 hover:text-ivory">
-                  {p.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <nav aria-label="Shop">
+          <p className="mb-3 text-sm font-semibold">Shop</p>
+          <ul className="space-y-2">{SHOP.map((p) => <li key={p.href}><Link href={p.href} className={col}>{p.label}</Link></li>)}</ul>
         </nav>
-        <div className="text-sm">
-          <p className="mb-2 font-medium">Contact</p>
+        <nav aria-label="Policies">
+          <p className="mb-3 text-sm font-semibold">Help &amp; policies</p>
+          <ul className="space-y-2">{POLICIES.map((p) => <li key={p.href}><Link href={p.href} className={col}>{p.label}</Link></li>)}</ul>
+        </nav>
+        <div>
+          <p className="mb-3 text-sm font-semibold">Contact</p>
           {c.email || c.phone || c.instagram ? (
-            <ul className="space-y-1 text-ivory/80">
+            <ul className="space-y-2 text-sm text-white/70">
               {c.email && <li>{c.email}</li>}
               {c.phone && <li>{c.phone}</li>}
               {c.instagram && <li>{c.instagram}</li>}
             </ul>
           ) : (
-            <p className="text-ivory/80">
-              <Link href="/contact" className="underline">
-                Contact details
-              </Link>
-            </p>
+            <Link href="/contact" className={`${col} underline`}>Contact details</Link>
           )}
+          <p className="mt-6 text-xs text-white/60">We accept UPI and Cash on Delivery.</p>
         </div>
       </div>
+      <div className="border-t border-white/15 py-4 text-xs text-white/60">
+  <div className="mx-auto flex max-w-[1400px] flex-col items-center gap-1 px-4 md:flex-row md:justify-between">
+    <span>© {new Date().getFullYear()} {siteConfig.name}. All rights reserved.</span>
+    <span>Designed by Shahroz Haneef</span>
+  </div>
+</div>
     </footer>
   );
 }

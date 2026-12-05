@@ -3,15 +3,15 @@ import { Flash } from "@/components/admin/Flash";
 import { requireAdmin } from "@/lib/admin/auth";
 import { formatPaise } from "@/lib/money";
 import { ORDER_STATUSES } from "@/types";
-import { clearReviewAction, recordCodAction, setOrderNoteAction, setOrderStatusAction } from "../../../actions";
+import { PaymentActions } from "@/components/admin/PaymentActions";
+import { signedScreenshotUrls } from "@/services/payments";
+import { clearReviewAction, setOrderNoteAction, setOrderStatusAction } from "../../../actions";
 
 type OrderItem = { id: string; product_name_snapshot: string; variant_name_snapshot: string; sku_snapshot: string | null; quantity: number; line_total: number };
 
 const REVIEW_TEXT: Record<string, string> = {
-  amount_mismatch: "Paid amount didn't match the order total. Check Razorpay before fulfilling.",
-  duplicate_payment: "The customer paid twice. Refund the extra payment in the Razorpay Dashboard.",
-  paid_on_cancelled_order: "Payment arrived for a cancelled order (stock was gone or you cancelled it). Refund in the Razorpay Dashboard.",
-  partial_refund: "A partial refund was processed in Razorpay.",
+  paid_on_cancelled_order: "A payment was recorded on a cancelled order. Refund the customer manually if money was received.",
+  partial_refund: "A partial refund was flagged. Check the payment record.",
 };
 
 export default async function OrderDetail({ params, searchParams }: {
@@ -20,11 +20,15 @@ export default async function OrderDetail({ params, searchParams }: {
   const [{ supabase }, { id }, sp] = await Promise.all([requireAdmin(), params, searchParams]);
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const [{ data: o }, { data: audit }] = await Promise.all([
-    supabase.from("orders").select("*, order_items(*)").eq("id", id).maybeSingle(),
+    supabase.from("orders").select("*, order_items(*), payments(*)").eq("id", id).maybeSingle(),
     supabase.from("order_audit").select("action, details, created_at").eq("order_id", id).order("created_at", { ascending: false }),
   ]);
   if (!o) notFound();
   const cancelled = o.order_status === "cancelled";
+  const pay = (Array.isArray(o.payments) ? o.payments[0] : o.payments) as
+    | { id: string; payment_status: string; transaction_reference: string | null; payment_screenshot_path: string | null; rejection_reason: string | null; submitted_at: string | null; verified_at: string | null }
+    | null;
+  const shot = pay?.payment_screenshot_path ? (await signedScreenshotUrls([pay.payment_screenshot_path]))[pay.payment_screenshot_path] : null;
 
   return (
     <>
@@ -48,14 +52,20 @@ export default async function OrderDetail({ params, searchParams }: {
         </section>
         <section>
           <h2 className="mb-2 text-2xl">Payment</h2>
-          <p className="text-sm">Method: <strong>{o.payment_method === "cod" ? "Cash on delivery" : "Razorpay (online)"}</strong><br />
+          <p className="text-sm">Method: <strong>{o.payment_method === "cod" ? "Cash on delivery" : "UPI (manual verification)"}</strong><br />
             Payment status: <strong>{o.payment_status}</strong><br />Order status: <strong>{o.order_status}</strong></p>
-          {o.razorpay_order_id && <p className="mt-2 break-all text-xs">Razorpay order: {o.razorpay_order_id}<br />Razorpay payment: {o.razorpay_payment_id ?? "—"}</p>}
-          {o.payment_method === "cod" && o.payment_status === "pending" && !cancelled && (
-            <form action={recordCodAction} className="mt-3"><input type="hidden" name="orderId" value={o.id} /><button className="btn btn-outline" type="submit">Record COD cash collected</button></form>
+          {pay?.transaction_reference && <p className="mt-2 break-all text-sm">UTR / reference: <strong>{pay.transaction_reference}</strong></p>}
+          {pay?.submitted_at && <p className="text-xs">Submitted {new Date(pay.submitted_at).toLocaleString("en-IN")}</p>}
+          {shot && <p className="mt-1 text-sm"><a className="underline" href={shot} target="_blank" rel="noopener noreferrer">View screenshot</a> <span className="text-xs">(link expires in 5 minutes)</span></p>}
+          {pay?.rejection_reason && <p className="mt-1 text-xs">Rejection reason: {pay.rejection_reason}</p>}
+          {pay?.verified_at && <p className="text-xs">Verified {new Date(pay.verified_at).toLocaleString("en-IN")}</p>}
+          {pay && (
+            <div className="mt-3">
+              <PaymentActions paymentId={pay.id} orderId={o.id} method={o.payment_method} status={pay.payment_status}
+                orderStatus={o.order_status} hasReference={Boolean(pay.transaction_reference)} returnTo={`/admin/orders/${o.id}`} />
+            </div>
           )}
-          {o.cod_collected_at && <p className="mt-2 text-xs">COD collected {new Date(o.cod_collected_at).toLocaleString("en-IN")}</p>}
-          {o.payment_method === "razorpay" && <p className="mt-2 text-xs">Online payments can only be marked paid by verified Razorpay confirmation. Refunds are issued in the Razorpay Dashboard; this page updates when Razorpay confirms.</p>}
+          {o.payment_method === "upi" && <p className="mt-2 text-xs">Approve only after you see the credit in your bank / UPI app for this amount and reference.</p>}
         </section>
       </div>
 

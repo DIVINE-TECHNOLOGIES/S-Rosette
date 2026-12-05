@@ -10,65 +10,36 @@ import { siteConfig } from "@/lib/site";
 import { checkoutSchema } from "@/lib/validation/checkout";
 import type { PaymentMethod } from "@/types";
 
-type RazorpayHandlerResponse = {
-  razorpay_order_id: string;
-  razorpay_payment_id: string;
-  razorpay_signature: string;
-};
-
 type CreateOrderResponse =
-  | {
-      ok: true;
-      orderNumber: string;
-      token: string;
-      paid?: boolean;
-      razorpay?: { keyId: string; orderId: string; amount: number; currency: string };
-      mockPayment?: boolean;
-    }
-  | {
-      ok: false;
-      code: string;
-      message: string;
-      problems?: { variantId: string; reason: string; available?: number }[];
-    };
-
-declare global {
-  interface Window {
-    Razorpay?: new (opts: Record<string, unknown>) => {
-      open: () => void;
-      on: (event: string, cb: (r: unknown) => void) => void;
-    };
-  }
-}
-
-function loadRazorpayScript(): Promise<boolean> {
-  return new Promise((resolve) => {
-    if (window.Razorpay) return resolve(true);
-    const s = document.createElement("script");
-    s.src = "https://checkout.razorpay.com/v1/checkout.js";
-    s.onload = () => resolve(true);
-    s.onerror = () => resolve(false);
-    document.body.appendChild(s);
-  });
-}
+  | { ok: true; orderNumber: string; token: string }
+  | { ok: false; code: string; message: string; problems?: unknown[] };
 
 const EMPTY = {
-  name: "",
-  phone: "",
-  email: "",
-  addressLine1: "",
-  addressLine2: "",
-  landmark: "",
-  city: "",
-  state: "",
-  pinCode: "",
+  name: "", phone: "", email: "", addressLine1: "", addressLine2: "",
+  landmark: "", city: "", state: "", pinCode: "",
 };
 
-export function CheckoutForm() {
+function UpiIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM19 14h2M14 19h2M19 19h2v2" />
+    </svg>
+  );
+}
+function CodIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /><path d="M6 9v.01M18 15v.01" />
+    </svg>
+  );
+}
+
+export function CheckoutForm({ upiEnabled, codEnabled }: { upiEnabled: boolean; codEnabled: boolean }) {
   const router = useRouter();
   const { items, ready, subtotal, clear } = useCart();
   const [form, setForm] = useState(EMPTY);
-  const [method, setMethod] = useState<PaymentMethod>("razorpay");
+  const [method, setMethod] = useState<PaymentMethod>(upiEnabled ? "upi" : "cod");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -80,16 +51,14 @@ export function CheckoutForm() {
     [method, items],
   );
   function checkoutKey() {
-    if (!keyRef.current || keyRef.current.sig !== sig) {
-      keyRef.current = { sig, key: crypto.randomUUID() };
-    }
+    if (!keyRef.current || keyRef.current.sig !== sig) keyRef.current = { sig, key: crypto.randomUUID() };
     return keyRef.current.key;
   }
 
   const shipping = shippingFor(subtotal, {
     shippingFlatFee: siteConfig.shipping.flatFee,
     shippingFreeThreshold: siteConfig.shipping.freeThreshold,
-    codEnabled: siteConfig.cod.enabled,
+    codEnabled,
     codFee: siteConfig.cod.fee,
     codMaxOrderValue: siteConfig.cod.maxOrderValue,
   });
@@ -127,90 +96,28 @@ export function CheckoutForm() {
 
     setBusy(true);
     try {
-      const res = await fetch("/api/checkout/create-order", {
+      const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(parsed.data),
       });
       const data: CreateOrderResponse = await res.json();
-
       if (!data.ok) {
-        setFormError(describeProblem(data));
+        setFormError(
+          data.problems?.length
+            ? "Some items are no longer available in the quantity you chose. Please review your cart."
+            : data.message || "We couldn't place your order. Please try again.",
+        );
+        setBusy(false);
         return;
       }
-
-      const successUrl = `/order/success?o=${encodeURIComponent(data.orderNumber)}&t=${encodeURIComponent(data.token)}`;
-
-      if (method === "cod") {
-        clear();
-        router.push(successUrl);
-        return;
-      }
-
-      if (data.paid) {
-        clear();
-        router.push(successUrl);
-        return;
-      }
-
-      if (data.mockPayment) {
-        // Development-only adapter. NOT a real payment.
-        const r = await fetch("/api/payments/mock-confirm", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ orderNumber: data.orderNumber, token: data.token }),
-        });
-        if (!r.ok) {
-          setFormError("Mock payment failed.");
-          return;
-        }
-        clear();
-        router.push(successUrl);
-        return;
-      }
-
-      if (!data.razorpay) {
-        setFormError("Online payment is not available right now.");
-        return;
-      }
-
-      const loaded = await loadRazorpayScript();
-      if (!loaded || !window.Razorpay) {
-        setFormError("Could not load the payment window. Check your connection and try again.");
-        return;
-      }
-
-      const rzp = new window.Razorpay({
-        key: data.razorpay.keyId,
-        amount: data.razorpay.amount,
-        currency: data.razorpay.currency,
-        order_id: data.razorpay.orderId,
-        name: siteConfig.name,
-        prefill: { name: parsed.data.name, contact: parsed.data.phone, email: parsed.data.email },
-        handler: async (resp: RazorpayHandlerResponse) => {
-          // The browser callback proves nothing by itself: the server verifies
-          // the signature and payment status before the order counts as paid.
-          const v = await fetch("/api/payments/verify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(resp),
-          });
-          clear();
-          router.push(v.ok ? successUrl : `/order/failed?o=${encodeURIComponent(data.orderNumber)}&t=${encodeURIComponent(data.token)}`);
-        },
-        modal: {
-          ondismiss: () => setBusy(false),
-        },
-      });
-      rzp.on("payment.failed", () => {
-        router.push(`/order/failed?o=${encodeURIComponent(data.orderNumber)}&t=${encodeURIComponent(data.token)}`);
-      });
-      rzp.open();
-      return; // keep busy until the modal resolves
+      clear();
+      // UPI: the confirmation page shows the QR code and the reference form.
+      router.push(`/order/success?o=${encodeURIComponent(data.orderNumber)}&t=${encodeURIComponent(data.token)}`);
     } catch {
       setFormError("Something went wrong. Please try again.");
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   if (!ready) return <div className="mx-auto max-w-5xl px-4 py-16" aria-busy="true">Loading…</div>;
@@ -226,27 +133,26 @@ export function CheckoutForm() {
 
   const field = (name: keyof typeof EMPTY, label: string, opts: { required?: boolean; type?: string; autoComplete?: string; inputMode?: "numeric" | "tel" | "email" } = {}) => (
     <label className="block">
-      <span className="mb-1 block text-sm">
-        {label}
-        {opts.required === false ? " (optional)" : ""}
-      </span>
+      <span className="mb-1 block text-sm">{label}{opts.required === false ? " (optional)" : ""}</span>
       <input
-        className="field"
-        type={opts.type ?? "text"}
-        value={form[name]}
-        autoComplete={opts.autoComplete}
-        inputMode={opts.inputMode}
-        aria-invalid={Boolean(errors[name])}
-        aria-describedby={errors[name] ? `${name}-err` : undefined}
+        className="field" type={opts.type ?? "text"} value={form[name]}
+        autoComplete={opts.autoComplete} inputMode={opts.inputMode}
+        aria-invalid={Boolean(errors[name])} aria-describedby={errors[name] ? `${name}-err` : undefined}
         onChange={(e) => set(name, e.target.value)}
       />
-      {errors[name] && (
-        <span id={`${name}-err`} role="alert" className="mt-1 block text-sm text-danger">
-          {errors[name]}
-        </span>
-      )}
+      {errors[name] && <span id={`${name}-err`} role="alert" className="mt-1 block text-sm text-danger">{errors[name]}</span>}
     </label>
   );
+
+  const card = (m: PaymentMethod, title: string, desc: string, icon: React.ReactNode) => (
+    <label className={`flex cursor-pointer items-start gap-3 border p-4 ${method === m ? "border-cocoa bg-cream" : "border-line"}`}>
+      <input type="radio" name="pm" className="mt-1" checked={method === m} onChange={() => setMethod(m)} />
+      <span className="text-cocoa">{icon}</span>
+      <span><span className="block font-medium">{title}</span><span className="block text-sm">{desc}</span></span>
+    </label>
+  );
+
+  const noMethods = !upiEnabled && !codEnabled;
 
   return (
     <form onSubmit={submit} noValidate className="mx-auto grid max-w-5xl gap-10 px-4 py-10 md:grid-cols-5">
@@ -264,18 +170,11 @@ export function CheckoutForm() {
           {field("pinCode", "PIN code", { inputMode: "numeric", autoComplete: "postal-code" })}
         </div>
 
-        <fieldset className="mt-6">
+        <fieldset className="mt-6 space-y-3">
           <legend className="mb-2 text-sm">Payment method</legend>
-          <label className="mb-2 flex items-start gap-2">
-            <input type="radio" name="pm" checked={method === "razorpay"} onChange={() => setMethod("razorpay")} />
-            <span>Pay online<span className="block text-xs">Secure payment through Razorpay.</span></span>
-          </label>
-          {siteConfig.cod.enabled && (
-            <label className="flex items-start gap-2">
-              <input type="radio" name="pm" checked={method === "cod"} onChange={() => setMethod("cod")} />
-              <span>Cash on delivery{codFee > 0 && ` (+${formatPaise(codFee)})`}</span>
-            </label>
-          )}
+          {noMethods && <p role="alert" className="text-sm text-danger">No payment method is available right now. Please contact us.</p>}
+          {upiEnabled && card("upi", "UPI payment", "Pay with Google Pay, PhonePe, Paytm or any UPI app. You'll scan a QR code after placing the order, then enter your UTR reference. We confirm it manually.", <UpiIcon />)}
+          {codEnabled && card("cod", "Cash on delivery", `Pay in cash when your order arrives.${siteConfig.cod.fee > 0 ? ` A ${formatPaise(siteConfig.cod.fee)} COD fee applies.` : ""}`, <CodIcon />)}
         </fieldset>
       </div>
 
@@ -300,18 +199,11 @@ export function CheckoutForm() {
 
           {formError && <p role="alert" className="mt-4 text-sm text-danger">{formError}</p>}
 
-          <button type="submit" className="btn mt-5 w-full" disabled={busy}>
-            {busy ? "Please wait…" : method === "cod" ? "Place order" : "Pay now"}
+          <button type="submit" className="btn mt-5 w-full" disabled={busy || noMethods}>
+            {busy ? "Please wait…" : method === "cod" ? "Place order" : "Place order & pay by UPI"}
           </button>
         </div>
       </aside>
     </form>
   );
-}
-
-function describeProblem(d: Extract<CreateOrderResponse, { ok: false }>): string {
-  if (d.problems?.length) {
-    return "Some items are no longer available in the quantity you chose. Please review your cart.";
-  }
-  return d.message || "We couldn't place your order. Please try again.";
 }

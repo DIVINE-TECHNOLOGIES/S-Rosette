@@ -2,15 +2,20 @@
 
 /* Design tokens — starting palette from the spec; adjust after client approval. */
 :root {
-  --ivory: #f8f4ec;
-  --cream: #efe6d7;
-  --butter: #e5d27a;
-  --sage: #9ba58a;
-  --cocoa: #73543e;
+  /* Clean, high-contrast retail palette. Token names kept so every page inherits it. */
+  --ivory: #fdf6f3; --cream: #f6e4de; --cocoa: #5a3a3a; --ink: #6b4a4a; --line: #ecd5cf; --accent: #b0646f;   /* warm paper */
+  --cream: #f1e9da;   /* soft panels, image backdrops */
+  --butter: #fde68a;
+  --sage: #16a34a;
+  --cocoa: #3b2f26;   /* primary: headings, buttons */
   --gold: #b69a59;
-  --ink: #29251f;
-  --line: #ddd3c2;
-  --danger: #9b3b2e;
+  --ink: #4a3d33;
+  --line: #e2d6c1;
+  --danger: #b91c1c;
+  --accent: #5c7352;  /* sage: active nav, filters, hand-written notes */
+  --rose: #d98a96;
+  --rose-soft: #f6dcdf;
+  --accent-soft: #e6ecdc;
 }
 
 @theme inline {
@@ -23,7 +28,12 @@
   --color-ink: var(--ink);
   --color-line: var(--line);
   --color-danger: var(--danger);
-  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --color-accent: var(--accent);
+  --color-rose: var(--rose);
+  --color-rose-soft: var(--rose-soft);
+  --color-accent-soft: var(--accent-soft);
+  --font-display: 'Barlow Condensed', 'DM Sans Variable', system-ui, sans-serif;
+  --font-serif: 'DM Sans Variable', system-ui, sans-serif;
   --font-sans: 'DM Sans Variable', system-ui, sans-serif;
 }
 
@@ -33,19 +43,44 @@ html {
 }
 
 body {
-  background: var(--ivory);
+  background-color: var(--ivory);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .2 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
   color: var(--ink);
   font-family: 'DM Sans Variable', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
 h1,
-h2,
-h3 {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+h2 {
+  font-family: 'Abril Fatface', 'DM Sans Variable', system-ui, sans-serif;
+  font-weight: 400;
+  text-transform: none;
   color: var(--cocoa);
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
+h3 {
+  font-family: 'DM Sans Variable', system-ui, sans-serif;
+  font-weight: 600;
+  color: var(--cocoa);
+}
+.font-display {
+  font-family: 'Abril Fatface', 'DM Sans Variable', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1.5px dashed var(--accent);
+  padding: 0.5rem 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.pill::-webkit-details-marker { display: none; }
 
 /* Accessible, visible keyboard focus */
 :focus-visible {
@@ -63,10 +98,10 @@ h3 {
 .field {
   width: 100%;
   border: 1px solid var(--line);
-  background: #fffdf8;
-  padding: 0.65rem 0.8rem;
+  background: #fff;
+  padding: 0.7rem 0.9rem;
   font-size: 0.95rem;
-  border-radius: 2px;
+  border-radius: 10px;
 }
 .field:focus {
   border-color: var(--cocoa);
@@ -78,25 +113,100 @@ h3 {
   gap: 0.5rem;
   background: var(--cocoa);
   color: var(--ivory);
-  padding: 0.75rem 1.4rem;
+  padding: 0.8rem 1.6rem;
   font-size: 0.9rem;
-  letter-spacing: 0.04em;
-  border-radius: 2px;
-  transition: background 0.2s;
+  font-weight: 600;
+  border-radius: 9999px;
+  border: 2px solid var(--cocoa);
+  box-shadow: 3px 3px 0 var(--butter);
+  transition: background 0.2s, transform 0.1s, box-shadow 0.1s;
 }
 .btn:hover:not(:disabled) {
-  background: var(--ink);
+  background: #54453a;
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--butter);
 }
+
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 .btn-outline {
+  box-shadow: none;
   background: transparent;
   color: var(--cocoa);
-  border: 1px solid var(--cocoa);
+  border: 1.5px solid var(--cocoa);
 }
 .btn-outline:hover:not(:disabled) {
   background: var(--cocoa);
   color: var(--ivory);
+  box-shadow: none;
+}
+/* Cards/panels used across the store: soft rounded corners instead of hard edges. */
+.card-soft {
+  border-radius: 16px;
+  background: var(--cream);
+}
+
+/* ---------- Scrapbook details ---------- */
+.hand {
+  font-family: 'Caveat', 'DM Sans Variable', cursive;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--accent);
+  line-height: 1.1;
+}
+.polaroid {
+  position: relative;
+  background: #ffffff;
+  padding: 10px 10px 14px;
+  box-shadow: 0 1px 2px rgba(59, 47, 38, 0.18), 0 10px 20px -12px rgba(59, 47, 38, 0.35);
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.polaroid:hover {
+  transform: rotate(0deg) translateY(-4px);
+  box-shadow: 0 1px 2px rgba(59, 47, 38, 0.18), 0 16px 26px -14px rgba(59, 47, 38, 0.45);
+}
+.scrap-grid > :nth-child(odd) { --tilt: -0.7deg; }
+.scrap-grid > :nth-child(even) { --tilt: 0.6deg; }
+.scrap-grid > :nth-child(3n) { --tilt: 0.3deg; }
+.tape {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  z-index: 2;
+  width: 82px;
+  height: 22px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: rgba(229, 210, 122, 0.78);
+  clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 92% 0, 96% 10%, 100% 0, 100% 92%, 96% 100%, 92% 90%, 88% 100%, 8% 100%, 4% 90%, 0 100%);
+  pointer-events: none;
+}
+.scrap-grid > :nth-child(3n + 2) .tape { background: rgba(217, 138, 150, 0.6); transform: translateX(-50%) rotate(2deg); }
+.scrap-grid > :nth-child(3n) .tape { background: rgba(155, 165, 138, 0.7); transform: translateX(-50%) rotate(-1deg); }
+.stamp {
+  display: inline-block;
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--rose);
+  border: 2px dashed var(--rose);
+  background: rgba(255, 255, 255, 0.9);
+  padding: 0 0.6rem;
+  transform: rotate(-6deg);
+}
+.dashed-b { border-bottom: 2px dashed var(--line); }
+.scallop-top { position: relative; }
+.scallop-top::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: -10px; height: 10px;
+  background: radial-gradient(circle at 10px 100%, var(--cocoa) 10px, transparent 10.5px) repeat-x;
+  background-size: 20px 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .polaroid, .polaroid:hover { transition: none; transform: none; }
+  .btn:hover:not(:disabled) { transform: none; }
 }

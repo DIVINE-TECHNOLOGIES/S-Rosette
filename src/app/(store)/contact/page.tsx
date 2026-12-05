@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { siteConfig } from "@/lib/site";
+import { getSiteContent } from "@/services/site-content";
 
 export const metadata: Metadata = { title: "Contact" };
 
-export default function ContactPage() {
-  const c = siteConfig.contact;
+export const dynamic = "force-dynamic";
+
+export default async function ContactPage() {
+  const c = (await getSiteContent()).contact;
   const has = c.email || c.phone || c.whatsapp || c.instagram;
   return (
     <div className="mx-auto max-w-3xl px-4 py-14">

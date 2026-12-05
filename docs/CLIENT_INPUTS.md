@@ -12,6 +12,6 @@ The site runs on clearly labelled **demo data** and **"pending" pages**. Nothing
 | 6 | COD: on/off, fee, order limit, PIN restrictions, confirmation process | `src/lib/site.ts` → `cod` (PIN restrictions not built yet) |
 | 7 | Shipping, returns/refunds, privacy, terms, FAQ text | `src/app/(store)/*/page.tsx` (replace `PendingContent`) |
 | 8 | Email, phone/WhatsApp, Instagram | `src/lib/site.ts` → `contact` |
-| 9 | Razorpay account (client-owned), KYC, bank, Test then Live keys | Vercel env vars (never chat) |
+| 9 | UPI ID, business name, QR image, payment instructions; COD on/off | Admin → Settings |
 | 10 | Domain + hosting/Supabase account ownership | Handover |
 | 11 | Confirm guest checkout only, and no automated email/SMS | Built as guest checkout; notifications excluded |

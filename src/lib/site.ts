@@ -7,9 +7,9 @@ export const siteConfig = {
   tagline: "Handcrafted phone cases",
   /** Hero copy is "possible copy — client must approve" per spec 2.5. */
   hero: {
-    heading: "Little details. A little more you.",
+    heading: "Luxury Handcrafted, wear it like a Jewellery",
     support:
-      "Handcrafted phone cases made to hold a little piece of your personality.",
+      "Designed by Shahroz Haneef",
     cta: "Explore the collection",
   },
   brandStory:
@@ -23,8 +23,8 @@ export const siteConfig = {
   },
   /** Shipping fee in paise. Client rules TBC — default free until confirmed. */
   shipping: { flatFee: 0, freeThreshold: null as number | null },
-  /** COD rules TBC (fee, limits, PIN restrictions). */
-  cod: { enabled: true, fee: 0, maxOrderValue: null as number | null },
+  /** COD fee/limit TBC. Turning COD on/off is done in Admin → Settings. */
+  cod: { fee: 0, maxOrderValue: null as number | null },
 };
 
 export const siteUrl =

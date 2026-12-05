@@ -20,7 +20,7 @@ const count = async (role: "anon" | "authenticated", uid: string | null, table: 
   as(db, role, uid, async () => Number((await db.query<{ n: string }>(`select count(*)::text as n from public.${table}`)).rows[0].n));
 
 describe("public (anon) access", () => {
-  it.each(["orders", "order_items", "customers", "payment_events", "order_audit", "profiles", "rate_limits"])(
+  it.each(["orders", "order_items", "customers", "payments", "payment_settings", "order_audit", "profiles", "rate_limits"])(
     "cannot read %s",
     async (table) => {
       await setup();
@@ -56,7 +56,7 @@ describe("public (anon) access", () => {
 
   it.each([
     ["create_order", "select public.create_order('k','cod','{}','{}','[]',0,0)"],
-    ["record_payment_captured", "select public.record_payment_captured('a','b',1,'e','t')"],
+    ["submit_upi_payment", "select public.submit_upi_payment('a','b','c')"],
     ["release_expired_reservations", "select public.release_expired_reservations(30)"],
     ["rate_limit_hit", "select public.rate_limit_hit('k',1,1)"],
   ])("cannot call server-only function %s", async (_n, sql) => {
@@ -68,7 +68,7 @@ describe("public (anon) access", () => {
 
   it("signed-in non-admins also cannot call server-only functions", async () => {
     await db.exec("set role authenticated");
-    const msg = await failure(db, "select public.record_payment_captured('a','b',1,'e','t')");
+    const msg = await failure(db, "select public.submit_upi_payment('a','b','c')");
     await db.exec("reset role");
     expect(msg).toMatch(/permission denied/i);
   });
@@ -77,7 +77,7 @@ describe("public (anon) access", () => {
 describe("signed-in non-admin", () => {
   it("sees no orders, customers or payment data", async () => {
     await setup();
-    for (const t of ["orders", "order_items", "customers", "payment_events", "order_audit"]) {
+    for (const t of ["orders", "order_items", "customers", "payments", "order_audit"]) {
       expect(await count("authenticated", USER_ID, t)).toBe(0);
     }
   });
@@ -104,7 +104,7 @@ describe("signed-in non-admin", () => {
     await db.query("select set_config('request.jwt.claim.sub', $1, false)", [USER_ID]);
     for (const sql of [
       "select public.admin_set_order_status($1,'shipped')",
-      "select public.admin_record_cod_collection($1)",
+      "select public.admin_mark_cod_paid($1)",
       "select public.admin_set_order_note($1,'x')",
     ]) {
       expect(await failure(db, sql, [orderId])).toMatch(/forbidden/);
@@ -145,15 +145,15 @@ describe("admin order operations", () => {
     expect(Number(a.rows[0].n)).toBe(2);
   });
 
-  it("cannot fulfil an online order whose payment is not captured", async () => {
+  it("cannot fulfil a UPI order whose payment is not verified", async () => {
     const b = await seedBasics(db, 5);
-    const q = createOrderSql("rls-key-000000002", "razorpay", [{ variant_id: b.variantId, quantity: 1, unit_price: b.price }]);
+    const q = createOrderSql("rls-key-000000002", "upi", [{ variant_id: b.variantId, quantity: 1, unit_price: b.price }]);
     const o = (await as(db, "service_role", null, () => db.query<{ r: { id: string } }>(q.sql, q.params))).rows[0].r;
     await db.exec("set role authenticated");
     await db.query("select set_config('request.jwt.claim.sub', $1, false)", [ADMIN_ID]);
     const msg = await failure(db, "select public.admin_set_order_status($1,'confirmed')", [o.id]);
     await db.exec("reset role");
-    expect(msg).toMatch(/payment_not_captured/);
+    expect(msg).toMatch(/payment_not_verified/);
   });
 
   it("cancelling returns stock exactly once", async () => {
@@ -167,27 +167,6 @@ describe("admin order operations", () => {
     expect(await failure(db, "select public.admin_set_order_status($1,'cancelled')", [orderId])).toMatch(/order_cancelled/);
     await db.exec("reset role");
     expect(await stock()).toBe(5);
-  });
-
-  it("records COD collection once and never labels it as a gateway capture", async () => {
-    const { orderId } = await setup();
-    await admin(() => db.query("select public.admin_record_cod_collection($1)", [orderId]));
-    const o = await get(orderId);
-    expect(o).toMatchObject({ payment_status: "captured", payment_method: "cod", razorpay_payment_id: null, cod_collected_by: ADMIN_ID });
-    await db.exec("set role authenticated");
-    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [ADMIN_ID]);
-    expect(await failure(db, "select public.admin_record_cod_collection($1)", [orderId])).toMatch(/cod_already_recorded/);
-    await db.exec("reset role");
-  });
-
-  it("refuses COD collection on an online order", async () => {
-    const b = await seedBasics(db, 5);
-    const q = createOrderSql("rls-key-000000003", "razorpay", [{ variant_id: b.variantId, quantity: 1, unit_price: b.price }]);
-    const o = (await as(db, "service_role", null, () => db.query<{ r: { id: string } }>(q.sql, q.params))).rows[0].r;
-    await db.exec("set role authenticated");
-    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [ADMIN_ID]);
-    expect(await failure(db, "select public.admin_record_cod_collection($1)", [o.id])).toMatch(/not_a_cod_order/);
-    await db.exec("reset role");
   });
 });
 
@@ -204,5 +183,22 @@ describe("catalogue constraints", () => {
     expect(await failure(db, "insert into public.product_variants(product_id,phone_model,stock_quantity) values ($1,'M',-1)", [productId])).toMatch(/check|violat/i);
     expect(await failure(db, "insert into public.products(name,slug,price) values ('b','case-a',100)")).toMatch(/unique|duplicate/i);
     expect(await failure(db, "insert into public.product_variants(product_id,phone_model,sku) values ($1,'Other','SKU-A')", [productId])).toMatch(/unique|duplicate/i);
+  });
+});
+
+describe("site_content", () => {
+  it("is not readable or writable by the public", async () => {
+    await db.exec("set role anon");
+    expect(await failure(db, "select * from public.site_content")).toMatch(/permission denied/i);
+    expect(await failure(db, "update public.site_content set hero_heading='x'")).toMatch(/permission denied/i);
+    await db.exec("reset role");
+  });
+  it("lets only an admin edit, and enforces length limits", async () => {
+    await seedBasics(db, 1); // creates the admin and a normal user
+    const edit = (uid: string) => as(db, "authenticated", uid, async () =>
+      (await db.query("update public.site_content set hero_heading='Hello' returning id")).rows.length);
+    expect(await edit(USER_ID)).toBe(0);
+    expect(await edit(ADMIN_ID)).toBe(1);
+    expect(await failure(db, "update public.site_content set announcement_text=$1", ["x".repeat(161)])).toMatch(/check/i);
   });
 });

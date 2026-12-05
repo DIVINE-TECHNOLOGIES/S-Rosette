@@ -14,6 +14,8 @@ import {
   rupeesToPaise,
   variantSchema,
 } from "@/lib/validation/admin";
+import { isValidUpiId } from "@/lib/payments/upi";
+import { markCodPaid, markRefunded, mapDbError, rejectPayment, verifyPayment, type Outcome } from "@/services/payments";
 import { ORDER_STATUSES } from "@/types";
 
 const str = (f: FormData, k: string) => (f.get(k) as string | null)?.toString() ?? "";
@@ -200,6 +202,7 @@ export async function uploadImageAction(formData: FormData) {
       product_id: productId,
       storage_path: storagePath,
       alt_text: str(formData, "altText") || null,
+      colour: str(formData, "colour").trim().slice(0, 40) || null,
       sort_order: order++,
       is_primary: !hasPrimary,
     });
@@ -219,7 +222,7 @@ export async function updateImageAction(formData: FormData) {
   const sort = Number(str(formData, "sortOrder"));
   const { error } = await supabase
     .from("product_images")
-    .update({ alt_text: str(formData, "altText") || null, sort_order: Number.isInteger(sort) ? sort : 0 })
+    .update({ alt_text: str(formData, "altText") || null, colour: str(formData, "colour").trim().slice(0, 40) || null, sort_order: Number.isInteger(sort) ? sort : 0 })
     .eq("id", str(formData, "imageId"));
   if (error) back(path, "error", dbMessage(error.message));
   refreshStorefront();
@@ -271,15 +274,13 @@ export async function saveCollectionAction(formData: FormData) {
 
 /* --------------------------------------------------------------- orders */
 function orderMessage(message: string): string {
-  const map: Record<string, string> = {
-    payment_not_captured: "An online order can't be fulfilled until the payment is confirmed by Razorpay.",
-    order_cancelled: "This order is already cancelled.",
-    order_refunded: "This order has been refunded.",
-    cod_already_recorded: "COD collection was already recorded.",
-    not_a_cod_order: "Only cash-on-delivery orders can be marked collected.",
-    forbidden: "You don't have permission to do that.",
-  };
-  return Object.entries(map).find(([k]) => message.includes(k))?.[1] ?? "Something went wrong. Please try again.";
+  return mapDbError(message).message;
+}
+
+/** Only ever redirect back into the admin area (no open redirects). */
+function safeReturn(formData: FormData, fallback: string): string {
+  const r = str(formData, "returnTo");
+  return r.startsWith("/admin/") && !r.startsWith("//") && !r.includes("\\") ? r : fallback;
 }
 
 export async function setOrderStatusAction(formData: FormData) {
@@ -293,12 +294,136 @@ export async function setOrderStatusAction(formData: FormData) {
   back(path, "ok", "Status updated.");
 }
 
-export async function recordCodAction(formData: FormData) {
+/* ------------------------------------------------------------- payments */
+async function paymentOutcome(formData: FormData, fallback: string, okMsg: string, run: (db: Awaited<ReturnType<typeof requireAdmin>>["supabase"]) => Promise<Outcome>): Promise<never> {
   const { supabase } = await requireAdmin();
+  const path = safeReturn(formData, fallback);
+  const r = await run(supabase);
+  revalidatePath("/admin", "layout");
+  return back(path, r.ok ? "ok" : "error", r.ok ? okMsg : r.message);
+}
+
+export async function verifyPaymentAction(formData: FormData) {
+  const id = str(formData, "paymentId");
+  await paymentOutcome(formData, "/admin/payments", "Payment verified. The order is now paid.", (db) => verifyPayment(db, id));
+}
+export async function rejectPaymentAction(formData: FormData) {
+  const id = str(formData, "paymentId");
+  const reason = str(formData, "reason").trim();
+  await paymentOutcome(formData, "/admin/payments", "Payment rejected. The customer can resubmit.", (db) => rejectPayment(db, id, reason));
+}
+export async function markCodPaidAction(formData: FormData) {
   const id = str(formData, "orderId");
-  const { error } = await supabase.rpc("admin_record_cod_collection", { p_order_id: id });
-  if (error) back(`/admin/orders/${id}`, "error", orderMessage(error.message));
-  back(`/admin/orders/${id}`, "ok", "COD collection recorded.");
+  await paymentOutcome(formData, "/admin/payments", "COD payment recorded as collected.", (db) => markCodPaid(db, id));
+}
+export async function markRefundedAction(formData: FormData) {
+  const id = str(formData, "paymentId");
+  await paymentOutcome(formData, "/admin/payments", "Marked as refunded. Remember to return the money yourself.", (db) => markRefunded(db, id));
+}
+
+/* ----------------------------------------------------- payment settings */
+const QR_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+export async function savePaymentSettingsAction(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const path = "/admin/settings";
+  const upiId = str(formData, "upiId").trim();
+  const businessName = str(formData, "businessName").trim();
+  const instructions = str(formData, "instructions").trim();
+  const upiEnabled = bool(formData, "upiEnabled");
+  const codEnabled = bool(formData, "codEnabled");
+
+  if (upiId && !isValidUpiId(upiId)) back(path, "error", "Enter a valid UPI ID, like name@bank.");
+  if (businessName.length > 100) back(path, "error", "Business name must be 100 characters or fewer.");
+  if (instructions.length > 1000) back(path, "error", "Instructions must be 1000 characters or fewer.");
+  if (upiEnabled && (!upiId || !businessName)) back(path, "error", "Add a UPI ID and business name before turning UPI on.");
+  if (!upiEnabled && !codEnabled) {
+    back(path, "error", "Keep at least one payment method on, or customers can't check out.");
+  }
+
+  const update: Record<string, unknown> = {
+    upi_id: upiId || null,
+    business_name: businessName || null,
+    instructions: instructions || null,
+    upi_enabled: upiEnabled,
+    cod_enabled: codEnabled,
+  };
+
+  const file = formData.get("qr");
+  let newPath: string | null = null;
+  if (file instanceof File && file.size > 0) {
+    if (!QR_TYPES.includes(file.type)) back(path, "error", "The QR image must be JPEG, PNG or WebP.");
+    if (file.size > MAX_IMAGE_BYTES) back(path, "error", "The QR image must be 5 MB or smaller.");
+    newPath = `payment/qr-${randomUUID()}.${file.type.split("/")[1]}`;
+    const { error: upErr } = await supabase.storage.from("product-images").upload(newPath, file, { contentType: file.type });
+    if (upErr) back(path, "error", "QR upload failed. Please try again.");
+    update.qr_image_path = newPath;
+  } else if (bool(formData, "removeQr")) {
+    update.qr_image_path = null;
+  }
+
+  const { data: prev } = await supabase.from("payment_settings").select("qr_image_path").maybeSingle();
+  const { error } = await supabase.from("payment_settings").update(update).eq("id", true);
+  if (error) {
+    if (newPath) await supabase.storage.from("product-images").remove([newPath]);
+    back(path, "error", "Couldn't save the settings. Please try again.");
+  }
+  if ("qr_image_path" in update && prev?.qr_image_path) {
+    await supabase.storage.from("product-images").remove([prev.qr_image_path]);
+  }
+  revalidatePath("/checkout");
+  back(path, "ok", "Payment settings saved.");
+}
+
+/* --------------------------------------------------------- site content */
+export async function saveSiteContentAction(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const path = "/admin/content";
+  const f = (k: string, max: number) => {
+    const v = str(formData, k).trim();
+    if (v.length > max) back(path, "error", `"${k}" is too long (max ${max} characters).`);
+    return v || null;
+  };
+  const email = f("contactEmail", 254);
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) back(path, "error", "Enter a valid email address.");
+  const update: Record<string, unknown> = {
+    announcement_text: f("announcementText", 160),
+    announcement_enabled: bool(formData, "announcementEnabled"),
+    hero_heading: f("heroHeading", 120),
+    hero_support: f("heroSupport", 300),
+    hero_cta: f("heroCta", 40),
+    brand_story: f("brandStory", 600),
+    about_text: f("aboutText", 4000),
+    contact_email: email,
+    contact_phone: f("contactPhone", 30),
+    contact_whatsapp: f("contactWhatsapp", 30),
+    contact_instagram: f("contactInstagram", 100),
+  };
+
+  const file = formData.get("heroImage");
+  let newPath: string | null = null;
+  if (file instanceof File && file.size > 0) {
+    if (!QR_TYPES.includes(file.type)) back(path, "error", "The banner must be JPEG, PNG or WebP.");
+    if (file.size > MAX_IMAGE_BYTES) back(path, "error", "The banner must be 5 MB or smaller.");
+    newPath = `site/hero-${randomUUID()}.${file.type.split("/")[1]}`;
+    const { error: upErr } = await supabase.storage.from("product-images").upload(newPath, file, { contentType: file.type });
+    if (upErr) back(path, "error", "Banner upload failed. Please try again.");
+    update.hero_image_path = newPath;
+  } else if (bool(formData, "removeHeroImage")) {
+    update.hero_image_path = null;
+  }
+
+  const { data: prev } = await supabase.from("site_content").select("hero_image_path").maybeSingle();
+  const { error } = await supabase.from("site_content").update(update).eq("id", true);
+  if (error) {
+    if (newPath) await supabase.storage.from("product-images").remove([newPath]);
+    back(path, "error", "Couldn't save. Please try again.");
+  }
+  if ("hero_image_path" in update && prev?.hero_image_path && !String(prev.hero_image_path).startsWith("/")) {
+    await supabase.storage.from("product-images").remove([prev.hero_image_path]);
+  }
+  revalidatePath("/", "layout");
+  back(path, "ok", "Website content saved. It's live now.");
 }
 
 export async function setOrderNoteAction(formData: FormData) {

@@ -38,7 +38,7 @@ export default async function ProductPage({ params }: Props) {
     .slice(0, 4);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <div className="mx-auto max-w-[1400px] px-4 py-10">
       <div className="grid gap-10 md:grid-cols-2">
         <Gallery images={product.images} name={product.name} />
         <div>

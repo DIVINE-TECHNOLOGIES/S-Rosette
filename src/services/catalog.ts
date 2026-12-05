@@ -26,6 +26,7 @@ function mapProduct(row: any): Product {
         altText: i.alt_text ?? "",
         sortOrder: i.sort_order,
         isPrimary: i.is_primary,
+        colour: i.colour ?? null,
       }))
       .sort((a: any, b: any) => a.sortOrder - b.sortOrder),
     variants: (row.product_variants ?? []).map((v: any) => ({

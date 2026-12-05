@@ -37,7 +37,7 @@ export const checkoutSchema = z.object({
   city: z.string().trim().min(2, "Enter your city").max(80),
   state: z.string().trim().min(2, "Enter your state").max(80),
   pinCode: z.string().trim().regex(PIN, "Enter a valid 6-digit PIN code"),
-  paymentMethod: z.enum(["razorpay", "cod"]),
+  paymentMethod: z.enum(["upi", "cod"]),
   items: z.array(cartLineSchema).min(1, "Your cart is empty").max(MAX_CART_LINES),
   /** Client-generated key so double-clicks / retries never create two orders. */
   checkoutKey: z.string().min(16).max(64),
@@ -45,8 +45,9 @@ export const checkoutSchema = z.object({
 
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
 
-export const verifyPaymentSchema = z.object({
-  razorpay_order_id: z.string().min(1).max(64),
-  razorpay_payment_id: z.string().min(1).max(64),
-  razorpay_signature: z.string().min(1).max(256),
-});
+/** UPI transaction reference (UTR): 8-30 letters/digits. Normalised to upper case. */
+export const upiReferenceSchema = z
+  .string()
+  .trim()
+  .transform((v) => v.toUpperCase())
+  .pipe(z.string().regex(/^[A-Z0-9]{8,30}$/, "Enter the 12-digit UTR / reference number from your UPI app"));

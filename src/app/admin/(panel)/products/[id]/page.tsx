@@ -51,6 +51,7 @@ export default async function EditProduct({ params, searchParams }: {
           <label><span className="mb-1 block text-sm">Add images (JPEG/PNG/WebP/AVIF, ≤5 MB)</span>
             <input type="file" name="files" multiple accept="image/jpeg,image/png,image/webp,image/avif" required className="field" /></label>
           <label><span className="mb-1 block text-sm">Alt text</span><input name="altText" className="field" /></label>
+          <label><span className="mb-1 block text-sm">Colour shown (optional)</span><input name="colour" placeholder="e.g. Sage" className="field" /></label>
           <button className="btn" type="submit">Upload</button>
         </form>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -63,6 +64,7 @@ export default async function EditProduct({ params, searchParams }: {
               <form action={updateImageAction} className="mt-2 space-y-2">
                 <input type="hidden" name="productId" value={p.id} /><input type="hidden" name="imageId" value={i.id} />
                 <input name="altText" defaultValue={i.alt_text ?? ""} placeholder="Alt text" aria-label="Alt text" className="field" />
+                <input name="colour" defaultValue={i.colour ?? ""} placeholder="Colour (matches a variant colour)" aria-label="Colour" className="field" />
                 <input name="sortOrder" type="number" defaultValue={i.sort_order} aria-label="Display order" className="field" />
                 <button className="btn btn-outline !py-1" type="submit">Save</button>
               </form>
