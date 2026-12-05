@@ -1,29 +1,29 @@
 @import "tailwindcss";
 
 /*
-  LUXE THEME: plum + rose gold.
-  Two plums for surfaces, two rose golds for type. Change these four lines to retune the whole site.
+  BRIGHT JOURNAL THEME: warm paper, soft rose, deep cocoa text, with little flowers.
+  Change these four lines to retune the whole site.
 */
 :root {
-  --brown-900: #241520;  /* page background */
-  --brown-700: #38212f;  /* cards, panels, inputs, footer */
-  --gold-300: #f0d9d4;   /* body text (high contrast, easy to read) */
-  --gold-500: #d4a08f;   /* headings, buttons, links, accents */
+  --paper: #fbf6ee;   /* page background (warm paper) */
+  --paper-2: #f4eadf; /* cards, panels, footer */
+  --cocoa-ink: #4b3b36; /* headings and main text */
+  --rose-500: #b9707a;  /* buttons, links, accents */
 
   /* Token names the components already use */
-  --ivory: var(--brown-900);
-  --cream: var(--brown-700);
-  --butter: var(--gold-500);
-  --sage: var(--gold-500);
-  --cocoa: var(--gold-500);
-  --gold: var(--gold-500);
-  --ink: var(--gold-300);
-  --line: rgba(212, 160, 143, 0.28);
-  --danger: #ff8a8a;       /* clear red so errors stand out from the rose gold */
-  --accent: var(--gold-500);
-  --accent-soft: var(--brown-700);
-  --rose: var(--gold-300);
-  --rose-soft: var(--brown-700);
+  --ivory: var(--paper);
+  --cream: var(--paper-2);
+  --butter: #f6dcd6;
+  --sage: #8fa58a;
+  --cocoa: var(--cocoa-ink);
+  --gold: var(--rose-500);
+  --ink: #6a5750;
+  --line: rgba(75, 59, 54, 0.16);
+  --danger: #b3423a;
+  --accent: var(--rose-500);
+  --accent-soft: #f3e1de;
+  --rose: var(--rose-500);
+  --rose-soft: #f6dcdf;
 }
 
 @theme inline {
@@ -45,37 +45,60 @@
   --font-sans: 'Jost', system-ui, sans-serif;
 }
 
+/* The page: warm paper with a very light grain and tiny scattered flowers.
+   (Background lives on <html> so the corner flowers below can sit just above it.) */
 html {
-  background: var(--ivory);
-  color-scheme: dark;
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 260 260%22%3E%3Cg opacity=%22.45%22%3E%0A%3Cellipse cx=%2240%22 cy=%2244.2%22 rx=%223.6%22 ry=%226.2%22 transform=%22rotate(0.0 40 50)%22 fill=%22%23ecbdc3%22/%3E%3Cellipse cx=%2240%22 cy=%2244.2%22 rx=%223.6%22 ry=%226.2%22 transform=%22rotate(72.0 40 50)%22 fill=%22%23ecbdc3%22/%3E%3Cellipse cx=%2240%22 cy=%2244.2%22 rx=%223.6%22 ry=%226.2%22 transform=%22rotate(144.0 40 50)%22 fill=%22%23ecbdc3%22/%3E%3Cellipse cx=%2240%22 cy=%2244.2%22 rx=%223.6%22 ry=%226.2%22 transform=%22rotate(216.0 40 50)%22 fill=%22%23ecbdc3%22/%3E%3Cellipse cx=%2240%22 cy=%2244.2%22 rx=%223.6%22 ry=%226.2%22 transform=%22rotate(288.0 40 50)%22 fill=%22%23ecbdc3%22/%3E%3Ccircle cx=%2240%22 cy=%2250%22 r=%222.6%22 fill=%22%23f3d7a0%22/%3E%3Cellipse cx=%2262%22 cy=%2264%22 rx=%224.5%22 ry=%228.0%22 transform=%22rotate(60 62 64)%22 fill=%22%23a9bf9f%22/%3E%3Cellipse cx=%2226%22 cy=%2266%22 rx=%223.9%22 ry=%227.0%22 transform=%22rotate(-50 26 66)%22 fill=%22%23a9bf9f%22/%3E%0A%3Cellipse cx=%22190%22 cy=%22115.4%22 rx=%222.9%22 ry=%225.0%22 transform=%22rotate(20.0 190 120)%22 fill=%22%23f6d9d4%22/%3E%3Cellipse cx=%22190%22 cy=%22115.4%22 rx=%222.9%22 ry=%225.0%22 transform=%22rotate(80.0 190 120)%22 fill=%22%23f6d9d4%22/%3E%3Cellipse cx=%22190%22 cy=%22115.4%22 rx=%222.9%22 ry=%225.0%22 transform=%22rotate(140.0 190 120)%22 fill=%22%23f6d9d4%22/%3E%3Cellipse cx=%22190%22 cy=%22115.4%22 rx=%222.9%22 ry=%225.0%22 transform=%22rotate(200.0 190 120)%22 fill=%22%23f6d9d4%22/%3E%3Cellipse cx=%22190%22 cy=%22115.4%22 rx=%222.9%22 ry=%225.0%22 transform=%22rotate(260.0 190 120)%22 fill=%22%23f6d9d4%22/%3E%3Cellipse cx=%22190%22 cy=%22115.4%22 rx=%222.9%22 ry=%225.0%22 transform=%22rotate(320.0 190 120)%22 fill=%22%23f6d9d4%22/%3E%3Ccircle cx=%22190%22 cy=%22120%22 r=%222.1%22 fill=%22%23e9c08a%22/%3E%3Cellipse cx=%22206%22 cy=%22132%22 rx=%223.9%22 ry=%227.0%22 transform=%22rotate(50 206 132)%22 fill=%22%23a9bf9f%22/%3E%0A%3Cellipse cx=%22100%22 cy=%22204.8%22 rx=%223.2%22 ry=%225.6%22 transform=%22rotate(12.0 100 210)%22 fill=%22%23dd9fa8%22/%3E%3Cellipse cx=%22100%22 cy=%22204.8%22 rx=%223.2%22 ry=%225.6%22 transform=%22rotate(84.0 100 210)%22 fill=%22%23dd9fa8%22/%3E%3Cellipse cx=%22100%22 cy=%22204.8%22 rx=%223.2%22 ry=%225.6%22 transform=%22rotate(156.0 100 210)%22 fill=%22%23dd9fa8%22/%3E%3Cellipse cx=%22100%22 cy=%22204.8%22 rx=%223.2%22 ry=%225.6%22 transform=%22rotate(228.0 100 210)%22 fill=%22%23dd9fa8%22/%3E%3Cellipse cx=%22100%22 cy=%22204.8%22 rx=%223.2%22 ry=%225.6%22 transform=%22rotate(300.0 100 210)%22 fill=%22%23dd9fa8%22/%3E%3Ccircle cx=%22100%22 cy=%22210%22 r=%222.3%22 fill=%22%23f3d7a0%22/%3E%3Cellipse cx=%22118%22 cy=%22222%22 rx=%224.2%22 ry=%227.5%22 transform=%22rotate(70 118 222)%22 fill=%22%23a9bf9f%22/%3E%3Cellipse cx=%2286%22 cy=%22226%22 rx=%223.6%22 ry=%226.5%22 transform=%22rotate(-40 86 226)%22 fill=%22%23a9bf9f%22/%3E%0A%3C/g%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .28 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 600px 600px, 140px 140px;
+  color-scheme: light;
 }
 
 body {
-  background-color: var(--ivory);
+  background: transparent;
   color: var(--ink);
   font-family: 'Jost', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Headings: elegant serif, gold. Body text stays in the clear sans-serif. */
+/* Flower sprays in the top-left and bottom-right corners of every page.
+   They sit behind the content and never block clicks. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  width: min(38vw, 440px);
+  aspect-ratio: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 420 420%22%3E%0A%3Cg fill=%22none%22 stroke=%22%239fb596%22 stroke-width=%223%22 stroke-linecap=%22round%22%3E%0A%3Cpath d=%22M-10 60 C110 70 200 140 262 270%22/%3E%3Cpath d=%22M40 -10 C70 120 150 190 290 232%22/%3E%3Cpath d=%22M-10 170 C60 190 110 230 130 300%22/%3E%3C/g%3E%0A%3Cellipse cx=%2270%22 cy=%2266%22 rx=%2212.9%22 ry=%2223.0%22 transform=%22rotate(95 70 66)%22 fill=%22%23a9bf9f%22/%3E%3Cellipse cx=%22150%22 cy=%2298%22 rx=%2212.3%22 ry=%2222.0%22 transform=%22rotate(110 150 98)%22 fill=%22%23a9bf9f%22/%3E%3Cellipse cx=%22205%22 cy=%22160%22 rx=%2211.8%22 ry=%2221.0%22 transform=%22rotate(130 205 160)%22 fill=%22%23a9bf9f%22/%3E%3Cellipse cx=%22235%22 cy=%22235%22 rx=%2211.2%22 ry=%2220.0%22 transform=%22rotate(155 235 235)%22 fill=%22%23a9bf9f%22/%3E%3Cellipse cx=%2260%22 cy=%22120%22 rx=%2211.2%22 ry=%2220.0%22 transform=%22rotate(20 60 120)%22 fill=%22%23a9bf9f%22/%3E%3Cellipse cx=%22112%22 cy=%22170%22 rx=%2211.2%22 ry=%2220.0%22 transform=%22rotate(35 112 170)%22 fill=%22%23a9bf9f%22/%3E%3Cellipse cx=%22210%22 cy=%22226%22 rx=%2210.6%22 ry=%2219.0%22 transform=%22rotate(70 210 226)%22 fill=%22%23a9bf9f%22/%3E%3Cellipse cx=%2260%22 cy=%22204%22 rx=%2210.1%22 ry=%2218.0%22 transform=%22rotate(60 60 204)%22 fill=%22%23a9bf9f%22/%3E%3Cellipse cx=%22100%22 cy=%22255%22 rx=%229.5%22 ry=%2217.0%22 transform=%22rotate(40 100 255)%22 fill=%22%23a9bf9f%22/%3E%0A%3Cellipse cx=%22115%22 cy=%2248.8%22 rx=%2214.4%22 ry=%2224.8%22 transform=%22rotate(0.0 115 72)%22 fill=%22%23ecbdc3%22/%3E%3Cellipse cx=%22115%22 cy=%2248.8%22 rx=%2214.4%22 ry=%2224.8%22 transform=%22rotate(60.0 115 72)%22 fill=%22%23ecbdc3%22/%3E%3Cellipse cx=%22115%22 cy=%2248.8%22 rx=%2214.4%22 ry=%2224.8%22 transform=%22rotate(120.0 115 72)%22 fill=%22%23ecbdc3%22/%3E%3Cellipse cx=%22115%22 cy=%2248.8%22 rx=%2214.4%22 ry=%2224.8%22 transform=%22rotate(180.0 115 72)%22 fill=%22%23ecbdc3%22/%3E%3Cellipse cx=%22115%22 cy=%2248.8%22 rx=%2214.4%22 ry=%2224.8%22 transform=%22rotate(240.0 115 72)%22 fill=%22%23ecbdc3%22/%3E%3Cellipse cx=%22115%22 cy=%2248.8%22 rx=%2214.4%22 ry=%2224.8%22 transform=%22rotate(300.0 115 72)%22 fill=%22%23ecbdc3%22/%3E%3Ccircle cx=%22115%22 cy=%2272%22 r=%2210.4%22 fill=%22%23f3d7a0%22/%3E%0A%3Cellipse cx=%22236%22 cy=%22131.4%22 rx=%2211.5%22 ry=%2219.8%22 transform=%22rotate(15.0 236 150)%22 fill=%22%23f6d9d4%22/%3E%3Cellipse cx=%22236%22 cy=%22131.4%22 rx=%2211.5%22 ry=%2219.8%22 transform=%22rotate(75.0 236 150)%22 fill=%22%23f6d9d4%22/%3E%3Cellipse cx=%22236%22 cy=%22131.4%22 rx=%2211.5%22 ry=%2219.8%22 transform=%22rotate(135.0 236 150)%22 fill=%22%23f6d9d4%22/%3E%3Cellipse cx=%22236%22 cy=%22131.4%22 rx=%2211.5%22 ry=%2219.8%22 transform=%22rotate(195.0 236 150)%22 fill=%22%23f6d9d4%22/%3E%3Cellipse cx=%22236%22 cy=%22131.4%22 rx=%2211.5%22 ry=%2219.8%22 transform=%22rotate(255.0 236 150)%22 fill=%22%23f6d9d4%22/%3E%3Cellipse cx=%22236%22 cy=%22131.4%22 rx=%2211.5%22 ry=%2219.8%22 transform=%22rotate(315.0 236 150)%22 fill=%22%23f6d9d4%22/%3E%3Ccircle cx=%22236%22 cy=%22150%22 r=%228.3%22 fill=%22%23e9c08a%22/%3E%0A%3Cellipse cx=%2258%22 cy=%22137.8%22 rx=%2210.1%22 ry=%2217.4%22 transform=%22rotate(10.0 58 154)%22 fill=%22%23dd9fa8%22/%3E%3Cellipse cx=%2258%22 cy=%22137.8%22 rx=%2210.1%22 ry=%2217.4%22 transform=%22rotate(82.0 58 154)%22 fill=%22%23dd9fa8%22/%3E%3Cellipse cx=%2258%22 cy=%22137.8%22 rx=%2210.1%22 ry=%2217.4%22 transform=%22rotate(154.0 58 154)%22 fill=%22%23dd9fa8%22/%3E%3Cellipse cx=%2258%22 cy=%22137.8%22 rx=%2210.1%22 ry=%2217.4%22 transform=%22rotate(226.0 58 154)%22 fill=%22%23dd9fa8%22/%3E%3Cellipse cx=%2258%22 cy=%22137.8%22 rx=%2210.1%22 ry=%2217.4%22 transform=%22rotate(298.0 58 154)%22 fill=%22%23dd9fa8%22/%3E%3Ccircle cx=%2258%22 cy=%22154%22 r=%227.3%22 fill=%22%23f3d7a0%22/%3E%0A%3Cellipse cx=%22292%22 cy=%22236.9%22 rx=%229.4%22 ry=%2216.1%22 transform=%22rotate(30.0 292 252)%22 fill=%22%23ecbdc3%22/%3E%3Cellipse cx=%22292%22 cy=%22236.9%22 rx=%229.4%22 ry=%2216.1%22 transform=%22rotate(102.0 292 252)%22 fill=%22%23ecbdc3%22/%3E%3Cellipse cx=%22292%22 cy=%22236.9%22 rx=%229.4%22 ry=%2216.1%22 transform=%22rotate(174.0 292 252)%22 fill=%22%23ecbdc3%22/%3E%3Cellipse cx=%22292%22 cy=%22236.9%22 rx=%229.4%22 ry=%2216.1%22 transform=%22rotate(246.0 292 252)%22 fill=%22%23ecbdc3%22/%3E%3Cellipse cx=%22292%22 cy=%22236.9%22 rx=%229.4%22 ry=%2216.1%22 transform=%22rotate(318.0 292 252)%22 fill=%22%23ecbdc3%22/%3E%3Ccircle cx=%22292%22 cy=%22252%22 r=%226.8%22 fill=%22%23f3d7a0%22/%3E%0A%3Cellipse cx=%22160%22 cy=%22193.2%22 rx=%227.9%22 ry=%2213.6%22 transform=%22rotate(0.0 160 206)%22 fill=%22%23f6d9d4%22/%3E%3Cellipse cx=%22160%22 cy=%22193.2%22 rx=%227.9%22 ry=%2213.6%22 transform=%22rotate(60.0 160 206)%22 fill=%22%23f6d9d4%22/%3E%3Cellipse cx=%22160%22 cy=%22193.2%22 rx=%227.9%22 ry=%2213.6%22 transform=%22rotate(120.0 160 206)%22 fill=%22%23f6d9d4%22/%3E%3Cellipse cx=%22160%22 cy=%22193.2%22 rx=%227.9%22 ry=%2213.6%22 transform=%22rotate(180.0 160 206)%22 fill=%22%23f6d9d4%22/%3E%3Cellipse cx=%22160%22 cy=%22193.2%22 rx=%227.9%22 ry=%2213.6%22 transform=%22rotate(240.0 160 206)%22 fill=%22%23f6d9d4%22/%3E%3Cellipse cx=%22160%22 cy=%22193.2%22 rx=%227.9%22 ry=%2213.6%22 transform=%22rotate(300.0 160 206)%22 fill=%22%23f6d9d4%22/%3E%3Ccircle cx=%22160%22 cy=%22206%22 r=%225.7%22 fill=%22%23e9c08a%22/%3E%0A%3Cellipse cx=%22128%22 cy=%22290.4%22 rx=%227.2%22 ry=%2212.4%22 transform=%22rotate(0.0 128 302)%22 fill=%22%23dd9fa8%22/%3E%3Cellipse cx=%22128%22 cy=%22290.4%22 rx=%227.2%22 ry=%2212.4%22 transform=%22rotate(72.0 128 302)%22 fill=%22%23dd9fa8%22/%3E%3Cellipse cx=%22128%22 cy=%22290.4%22 rx=%227.2%22 ry=%2212.4%22 transform=%22rotate(144.0 128 302)%22 fill=%22%23dd9fa8%22/%3E%3Cellipse cx=%22128%22 cy=%22290.4%22 rx=%227.2%22 ry=%2212.4%22 transform=%22rotate(216.0 128 302)%22 fill=%22%23dd9fa8%22/%3E%3Cellipse cx=%22128%22 cy=%22290.4%22 rx=%227.2%22 ry=%2212.4%22 transform=%22rotate(288.0 128 302)%22 fill=%22%23dd9fa8%22/%3E%3Ccircle cx=%22128%22 cy=%22302%22 r=%225.2%22 fill=%22%23f3d7a0%22/%3E%0A%3Ccircle cx=%22196%22 cy=%2286%22 r=%227%22 fill=%22%23ecbdc3%22/%3E%3Ccircle cx=%22176%22 cy=%2234%22 r=%225%22 fill=%22%23f6d9d4%22/%3E%3Ccircle cx=%22316%22 cy=%22196%22 r=%226%22 fill=%22%23dd9fa8%22/%3E%3Ccircle cx=%2220%22 cy=%22250%22 r=%226%22 fill=%22%23ecbdc3%22/%3E%0A%3C/svg%3E") no-repeat center / contain;
+  opacity: 0.75;
+  pointer-events: none;
+}
+body::before { top: 0; left: 0; }
+body::after { bottom: 0; right: 0; transform: rotate(180deg); }
+@media (max-width: 640px) {
+  body::before, body::after { width: 44vw; opacity: 0.5; }
+}
+
+/* Headings: elegant serif in deep cocoa. Body stays in the clean sans-serif. */
 h1,
 h2 {
   font-family: 'Playfair Display', Georgia, serif;
-  font-weight: 600;
+  font-weight: 400;
   text-transform: none;
-  color: var(--gold-500);
-  letter-spacing: 0.01em;
-  line-height: 1.1;
+  color: var(--cocoa);
+  letter-spacing: 0;
+  line-height: 1.15;
 }
 h3 {
   font-family: 'Jost', system-ui, sans-serif;
-  font-weight: 600;
-  color: var(--gold-500);
+  font-weight: 500;
+  color: var(--cocoa);
 }
 .font-display {
   font-family: 'Playfair Display', Georgia, serif;
   text-transform: none;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
 }
 
 /* Menu links: small, widely spaced capitals */
@@ -85,21 +108,20 @@ header nav[aria-label="Mobile"] a {
   font-size: 12px;
   font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.2em;
 }
-header nav[aria-label="Main"] a { color: var(--gold-300); }
-header nav[aria-label="Main"] a:hover { color: var(--gold-500); }
+header nav[aria-label="Main"] a:hover { color: var(--rose-500); }
 
 .pill {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   border-radius: 9999px;
-  background: transparent;
-  color: var(--accent);
-  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--rose-500);
+  border: 1px solid var(--rose-500);
   padding: 0.5rem 1.1rem;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   list-style: none;
 }
@@ -107,7 +129,7 @@ header nav[aria-label="Main"] a:hover { color: var(--gold-500); }
 
 /* Accessible, visible keyboard focus */
 :focus-visible {
-  outline: 2px solid var(--gold-500);
+  outline: 2px solid var(--rose-500);
   outline-offset: 2px;
 }
 
@@ -121,39 +143,35 @@ header nav[aria-label="Main"] a:hover { color: var(--gold-500); }
 .field {
   width: 100%;
   border: 1px solid var(--line);
-  background: var(--brown-700);
-  color: var(--gold-300);
+  background: #fffdf9;
+  color: var(--cocoa);
   padding: 0.7rem 0.9rem;
   font-size: 0.95rem;
-  border-radius: 2px;
+  border-radius: 10px;
 }
 .field:focus {
-  border-color: var(--gold-500);
-}
-select option {
-  background: var(--brown-700);
-  color: var(--gold-300);
+  border-color: var(--rose-500);
 }
 
-/* Buttons: solid gold, dark text, small spaced capitals */
+/* Buttons: soft rose, white text, rounded */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background: var(--gold-500);
-  color: var(--brown-900);
-  padding: 0.8rem 1.6rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  background: var(--rose-500);
+  color: #fff;
+  padding: 0.8rem 1.7rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  border-radius: 2px;
-  border: 1px solid var(--gold-500);
+  border-radius: 9999px;
+  border: 1px solid var(--rose-500);
   transition: background 0.2s;
 }
 .btn:hover:not(:disabled) {
-  background: var(--gold-300);
+  background: #a25d67;
 }
 .btn:disabled {
   opacity: 0.5;
@@ -161,89 +179,90 @@ select option {
 }
 .btn-outline {
   background: transparent;
-  color: var(--gold-500);
-  border: 1px solid var(--gold-500);
+  color: var(--rose-500);
+  border: 1px solid var(--rose-500);
 }
 .btn-outline:hover:not(:disabled) {
-  background: var(--gold-500);
-  color: var(--brown-900);
+  background: var(--rose-500);
+  color: #fff;
 }
 
 .card-soft {
-  border-radius: 2px;
+  border-radius: 16px;
   background: var(--cream);
 }
 
-/* ---------- Luxe details ---------- */
+/* ---------- Journal details ---------- */
 .hand {
   font-family: 'Playfair Display', Georgia, serif;
   font-style: italic;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   text-transform: none;
-  color: var(--gold-300);
+  color: var(--rose-500);
   line-height: 1.2;
 }
-/* Product tiles: calm cards with a thin gold border (no tilt, no tape) */
+/* Product tiles: little photo cards with a soft shadow and a strip of washi tape */
 .polaroid {
   position: relative;
-  background: var(--brown-700);
+  background: #fffdf9;
   border: 1px solid var(--line);
   padding: 10px 10px 14px;
-  box-shadow: none;
-  transform: none;
-  transition: border-color 0.3s ease;
+  box-shadow: 0 1px 2px rgba(75, 59, 54, 0.08), 0 12px 24px -16px rgba(75, 59, 54, 0.3);
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 .polaroid:hover {
-  transform: none;
-  box-shadow: none;
-  border-color: var(--gold-500);
+  transform: rotate(0deg) translateY(-3px);
+  box-shadow: 0 1px 2px rgba(75, 59, 54, 0.1), 0 18px 28px -16px rgba(75, 59, 54, 0.35);
 }
-.tape { display: none; }
+.scrap-grid > :nth-child(odd) { --tilt: -0.5deg; }
+.scrap-grid > :nth-child(even) { --tilt: 0.5deg; }
+.tape {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  z-index: 2;
+  width: 74px;
+  height: 20px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: rgba(236, 189, 195, 0.7);
+  pointer-events: none;
+}
+.scrap-grid > :nth-child(3n + 2) .tape { background: rgba(169, 191, 159, 0.65); transform: translateX(-50%) rotate(2deg); }
+.scrap-grid > :nth-child(3n) .tape { background: rgba(243, 215, 160, 0.7); transform: translateX(-50%) rotate(-1deg); }
 .stamp {
   display: inline-block;
   font-family: 'Jost', system-ui, sans-serif;
   font-size: 0.7rem;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold-300);
-  border: 1px solid var(--gold-500);
-  background: rgba(36, 21, 32, 0.85);
+  color: var(--rose-500);
+  border: 1px solid var(--rose-500);
+  background: rgba(255, 253, 249, 0.92);
   padding: 0.15rem 0.6rem;
-  transform: none;
 }
-.dashed-b { border-bottom: 1px solid var(--line); }
+.dashed-b { border-bottom: 1px dashed var(--line); }
+.scallop-top { position: relative; }
+.scallop-top::before { display: none; }
 
-/* ---------- Dark-theme fixes for parts of the pages that use fixed colours ---------- */
-/* Footer */
+@media (prefers-reduced-motion: reduce) {
+  .polaroid, .polaroid:hover { transition: none; transform: none; }
+}
+
+/* ---------- Fixes for parts of the pages that use fixed colours ---------- */
 footer {
-  background: var(--brown-700) !important;
-  color: var(--gold-300);
+  background: var(--paper-2);
+  color: var(--ink);
   border-top: 1px solid var(--line);
 }
-footer [class*="text-white"] { color: var(--gold-300) !important; }
-footer [class*="border-white"] { border-color: var(--line) !important; }
-footer .scallop-top::before,
-footer.scallop-top::before { display: none; }
-footer p.font-display, footer p[class*="text-3xl"] { color: var(--gold-500) !important; }
+/* Cart count badge: white text on rose */
+.bg-accent { color: #fff; }
+dialog::backdrop { background: rgba(75, 59, 54, 0.45) !important; }
+*, ::before, ::after { --tw-ring-offset-color: var(--paper); }
+/* The "All" circle label */
+.\!bg-butter, .\!bg-butter .hand { color: var(--cocoa) !important; }
 
-/* Any white box (menus, buttons over photos) becomes a brown panel */
-[class*="bg-white"] {
-  background-color: var(--brown-900) !important;
-  color: var(--gold-300);
-}
-/* Cart count badge: dark text on gold */
-.bg-accent { color: var(--brown-900) !important; }
-/* Pop-up (Quick view) dim background */
-dialog::backdrop { background: rgba(0, 0, 0, 0.7) !important; }
-/* The little gap ring around selected colour dots */
-*, ::before, ::after { --tw-ring-offset-color: var(--brown-900); }
-
-/* ---------- Hide the old playful decorations (so no component edits are needed) ---------- */
-main svg.absolute[aria-hidden="true"],            /* hero flowers and leaf */
-main svg[viewBox="0 0 200 12"] { display: none; }   /* wavy underlines */
-header a span.hand,
-footer span.hand:empty { display: none; }          /* flower mark next to the logo */
-[class*="border-dashed"] { border-style: solid !important; }
-/* The "All" circle: dark text on the gold fill */
-.\!bg-butter, .\!bg-butter .hand { color: var(--brown-900) !important; }
+/* Let the flowers show through the big hero panel and the top bar */
+main section:first-of-type > div.relative { background-color: rgba(244, 234, 223, 0.55) !important; }
+header { background-color: rgba(251, 246, 238, 0.82) !important; backdrop-filter: blur(6px); }
