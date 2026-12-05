@@ -1,0 +1,5 @@
+[build.environment]
+  # NEXT_PUBLIC_* values are intentionally inlined into the client bundle by Next.js,
+  # so exclude them from Netlify's secrets scanner. Server-only secrets
+  # (e.g. SUPABASE_SERVICE_ROLE_KEY, CRON_SECRET) are still scanned.
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,NEXT_PUBLIC_SITE_URL"
