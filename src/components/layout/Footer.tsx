@@ -28,7 +28,7 @@ export async function Footer() {
           {logo ? (
             <span className="inline-block bg-ivory p-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={logo} alt={siteConfig.name} className="h-10 w-auto" />
+              <img src={logo} alt={siteConfig.name} className="h-15 w-auto" />
             </span>
           ) : (
             <p className="font-display text-3xl font-bold">{siteConfig.name}</p>

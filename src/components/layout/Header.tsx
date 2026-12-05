@@ -40,7 +40,7 @@ export function Header({ logo = null }: { logo?: string | null }) {
           <Link href="/" aria-label={siteConfig.name} className="font-display text-[28px] font-bold leading-none tracking-wide text-cocoa">
             {logo ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={logo} alt={siteConfig.name} className="h-14 w-auto md:h-16" />
+              <img src={logo} alt={siteConfig.name} className="h-16 w-auto md:h-25" />
             ) : (
               <>{siteConfig.name}<span aria-hidden="true" className="hand ml-1 text-xl">✿</span></>
             )}
