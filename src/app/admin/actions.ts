@@ -63,12 +63,25 @@ export async function logoutAction() {
   await supabase.auth.signOut();
   redirect("/admin/login");
 }
+function slugBase(name: string): string {
+  const s = name.toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70);
+  return s || "item";
+}
+async function uniqueSlug(supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"], table: "products" | "collections", name: string): Promise<string> {
+  const base = slugBase(name);
+  for (let i = 0; i < 50; i++) {
+    const candidate = i === 0 ? base : `${base}-${i + 1}`;
+    const { data } = await supabase.from(table).select("id").eq("slug", candidate).maybeSingle();
+    if (!data) return candidate;
+  }
+  return `${base}-${Date.now()}`;
+}
 
 /* ------------------------------------------------------------- products */
 function parseProduct(formData: FormData) {
   return productSchema.safeParse({
     name: str(formData, "name"),
-    slug: str(formData, "slug"),
+    slug: "auto",
     shortDescription: str(formData, "shortDescription") || undefined,
     description: str(formData, "description") || undefined,
     price: str(formData, "price"),
@@ -102,7 +115,8 @@ export async function createProductAction(formData: FormData) {
   if (!parsed.success) back("/admin/products/new", "error", parsed.error.issues[0].message);
   const row = productRow(parsed.data!);
   // A brand-new product has no image yet, so it is always created as a draft.
-  const { data, error } = await supabase.from("products").insert({ ...row, is_published: false }).select("id").single();
+  const slug = await uniqueSlug(supabase, "products", parsed.data!.name);
+const { data, error } = await supabase.from("products").insert({ ...row, slug, is_published: false }).select("id").single();
   if (error) back("/admin/products/new", "error", dbMessage(error.message));
   refreshStorefront();
   redirect(`/admin/products/${data!.id}?ok=${encodeURIComponent("Product created. Add images and variants, then publish.")}`);
@@ -255,18 +269,18 @@ export async function saveCollectionAction(formData: FormData) {
   const { supabase } = await requireAdmin();
   const parsed = collectionSchema.safeParse({
     name: str(formData, "name"),
-    slug: str(formData, "slug"),
+    slug: "auto",
     description: str(formData, "description") || undefined,
     sortOrder: str(formData, "sortOrder") || "0",
     isActive: bool(formData, "isActive"),
   });
   if (!parsed.success) back("/admin/collections", "error", parsed.error.issues[0].message);
   const d = parsed.data!;
-  const row = { name: d.name, slug: d.slug, description: d.description ?? null, sort_order: d.sortOrder, is_active: d.isActive };
+  const row = { name: d.name, description: d.description ?? null, sort_order: d.sortOrder, is_active: d.isActive };
   const id = str(formData, "id");
   const { error } = id
     ? await supabase.from("collections").update(row).eq("id", id)
-    : await supabase.from("collections").insert(row);
+    : await supabase.from("collections").insert({ ...row, slug: await uniqueSlug(supabase, "collections", d.name) });
   if (error) back("/admin/collections", "error", dbMessage(error.message));
   refreshStorefront();
   back("/admin/collections", "ok", "Saved.");

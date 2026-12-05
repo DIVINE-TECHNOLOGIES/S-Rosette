@@ -5,14 +5,13 @@ import { saveCollectionAction } from "../../actions";
 type C = { id?: string; name?: string; slug?: string; description?: string | null; sort_order?: number; is_active?: boolean };
 function Row({ c, label }: { c: C; label: string }) {
   return (
-    <form action={saveCollectionAction} className="grid gap-2 border border-line p-3 sm:grid-cols-6">
+    <form action={saveCollectionAction} className="grid gap-2 border border-line p-3 sm:grid-cols-5">
       {c.id && <input type="hidden" name="id" value={c.id} />}
       <input name="name" required defaultValue={c.name} placeholder="Name" aria-label="Name" className="field sm:col-span-2" />
-      <input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" defaultValue={c.slug} placeholder="slug" aria-label="Slug" className="field" />
       <input name="sortOrder" type="number" min={0} defaultValue={c.sort_order ?? 0} aria-label="Order" className="field" />
       <label className="flex items-center gap-1 text-sm"><input type="checkbox" name="isActive" defaultChecked={c.is_active ?? true} /> Active</label>
       <button className="btn btn-outline !py-1" type="submit">{label}</button>
-      <input name="description" defaultValue={c.description ?? ""} placeholder="Description (optional)" aria-label="Description" className="field sm:col-span-6" />
+      <input name="description" defaultValue={c.description ?? ""} placeholder="Description (optional)" aria-label="Description" className="field sm:col-span-5" />
     </form>
   );
 }

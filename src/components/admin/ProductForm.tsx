@@ -13,7 +13,6 @@ export function ProductForm({ action, collections, values = {}, submitLabel }: {
     <form action={action} className="grid max-w-2xl gap-4">
       {values.id && <input type="hidden" name="id" value={values.id} />}
       <label><span className="mb-1 block text-sm">Name</span><input name="name" required defaultValue={values.name} className="field" /></label>
-      <label><span className="mb-1 block text-sm">Slug (URL)</span><input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" defaultValue={values.slug} className="field" /></label>
       <label><span className="mb-1 block text-sm">Short description</span><input name="shortDescription" defaultValue={values.short_description ?? ""} className="field" /></label>
       <label><span className="mb-1 block text-sm">Description</span><textarea name="description" rows={5} defaultValue={values.description ?? ""} className="field" /></label>
       <div className="grid grid-cols-2 gap-4">

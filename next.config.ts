@@ -5,6 +5,11 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
   : null;
 
 const nextConfig: NextConfig = {
+  // Admin uploads (product photos, QR, banner) go through Server Actions.
+  // The default limit is 1 MB, which is too small for phone photos.
+  experimental: {
+    serverActions: { bodySizeLimit: "25mb" },
+  },
   // Tailwind v4 is applied through this Turbopack loader (no postcss config).
   turbopack: {
     rules: {
