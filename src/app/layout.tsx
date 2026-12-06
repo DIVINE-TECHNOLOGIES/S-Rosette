@@ -13,8 +13,11 @@ import { siteConfig, siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: siteConfig.name, template: `%s · ${siteConfig.name}` },
+  title: { default: `${siteConfig.name} | Handcrafted Phone Cases`, template: `%s · ${siteConfig.name}` },
   description: siteConfig.hero.support,
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: siteConfig.name, title: `${siteConfig.name} | Handcrafted Phone Cases`, description: siteConfig.hero.support, url: "/" },
+  twitter: { card: "summary_large_image", title: `${siteConfig.name} | Handcrafted Phone Cases`, description: siteConfig.hero.support },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

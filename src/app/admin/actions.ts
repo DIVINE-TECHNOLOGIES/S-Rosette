@@ -1,7 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -24,6 +24,8 @@ const back = (path: string, kind: "ok" | "error", msg: string): never =>
   redirect(`${path}${path.includes("?") ? "&" : "?"}${kind}=${encodeURIComponent(msg)}`);
 
 function refreshStorefront() {
+  updateTag("catalog");
+
   revalidatePath("/", "layout");
 }
 
@@ -436,6 +438,7 @@ export async function saveSiteContentAction(formData: FormData) {
   if ("hero_image_path" in update && prev?.hero_image_path && !String(prev.hero_image_path).startsWith("/")) {
     await supabase.storage.from("product-images").remove([prev.hero_image_path]);
   }
+  updateTag("site-content");
   revalidatePath("/", "layout");
   back(path, "ok", "Website content saved. It's live now.");
 }

@@ -3,7 +3,7 @@ import { getSiteContent } from "@/services/site-content";
 
 export const metadata: Metadata = { title: "Contact" };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function ContactPage() {
   const c = (await getSiteContent()).contact;
