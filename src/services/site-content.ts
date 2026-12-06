@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured, storagePublicUrl } from "@/lib/supabase/config";
 import { siteConfig } from "@/lib/site";
@@ -26,7 +27,7 @@ const DEFAULTS: SiteContent = {
 };
 
 /** Owner-edited values, falling back to the built-in copy for anything left blank. */
-export async function getSiteContent(): Promise<SiteContent> {
+async function loadSiteContent(): Promise<SiteContent> {
   if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) return DEFAULTS;
   const { data, error } = await createServiceClient().from("site_content").select("*").maybeSingle();
   if (error || !data) return DEFAULTS;
@@ -45,3 +46,12 @@ export async function getSiteContent(): Promise<SiteContent> {
     },
   };
 }
+
+/**
+ * Cached for 5 minutes (and refreshed instantly when the owner saves in the admin),
+ * so pages don't wait on the database for every visitor.
+ */
+export const getSiteContent = unstable_cache(loadSiteContent, ["site-content"], {
+  tags: ["site-content"],
+  revalidate: 300,
+});

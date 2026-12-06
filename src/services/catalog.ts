@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { demoCollections, demoProducts } from "@/lib/demo-data";
 import { createPublicClient } from "@/lib/supabase/public";
 import { isSupabaseConfigured, storagePublicUrl } from "@/lib/supabase/config";
@@ -56,7 +57,7 @@ function mapCollection(row: any): Collection {
 
 const PRODUCT_SELECT = "*, product_images(*), product_variants(*)";
 
-export async function getPublishedProducts(): Promise<Product[]> {
+async function loadPublishedProducts(): Promise<Product[]> {
   if (!isSupabaseConfigured()) return demoProducts.filter((p) => p.isPublished);
   const { data, error } = await createPublicClient()
     .from("products")
@@ -67,7 +68,7 @@ export async function getPublishedProducts(): Promise<Product[]> {
   return (data ?? []).map(mapProduct);
 }
 
-export async function getProductBySlug(slug: string): Promise<Product | null> {
+async function loadProductBySlug(slug: string): Promise<Product | null> {
   if (!isSupabaseConfigured()) {
     return demoProducts.find((p) => p.slug === slug && p.isPublished) ?? null;
   }
@@ -81,7 +82,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
   return data ? mapProduct(data) : null;
 }
 
-export async function getCollections(): Promise<Collection[]> {
+async function loadCollections(): Promise<Collection[]> {
   if (!isSupabaseConfigured()) return demoCollections;
   const { data, error } = await createPublicClient()
     .from("collections")
@@ -91,6 +92,12 @@ export async function getCollections(): Promise<Collection[]> {
   if (error) throw new Error(`Failed to load collections: ${error.message}`);
   return (data ?? []).map(mapCollection);
 }
+
+const CACHE = { tags: ["catalog"], revalidate: 60 };
+/** Catalogue reads are cached for a minute (and cleared instantly on admin saves). */
+export const getPublishedProducts = unstable_cache(loadPublishedProducts, ["products"], CACHE);
+export const getProductBySlug = unstable_cache(loadProductBySlug, ["product-by-slug"], CACHE);
+export const getCollections = unstable_cache(loadCollections, ["collections"], CACHE);
 
 export async function getCollectionBySlug(
   slug: string,
