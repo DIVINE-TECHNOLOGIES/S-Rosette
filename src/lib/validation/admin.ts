@@ -9,7 +9,14 @@ export const rupeesToPaise = z
   .regex(/^\d+(\.\d{1,2})?$/, "Enter an amount like 499 or 499.50")
   .transform((v) => Math.round(Number(v) * 100));
 
-export const productSchema = z.object({
+const validCompare = (d: {price: number; compareAtPrice?: string}) => {
+  if (!d.compareAtPrice) return true;
+  const result = rupeesToPaise.safeParse(d.compareAtPrice);
+  return result.success && result.data > d.price && result.data <= 100000000;
+};
+const compareMessage = "Enter an old price higher than the selling price, up to ₹10,00,000, or leave it blank.";
+
+const productFields = z.object({
   name: z.string().trim().min(1, "Name is required").max(150),
   slug,
   shortDescription: z.string().trim().max(300).optional(),
@@ -21,6 +28,8 @@ export const productSchema = z.object({
   isFeatured: z.boolean(),
   isPublished: z.boolean(),
 });
+
+export const productSchema = productFields.refine(validCompare, compareMessage);
 
 export const variantSchema = z.object({
   productId: z.string().uuid(),
@@ -41,3 +50,22 @@ export const collectionSchema = z.object({
 
 export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"] as const;
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
+export const imagePath = z.string().regex(/^uploads\/[a-f0-9-]{36}\.(jpeg|png|webp|avif)$/);
+export const videoPath = z.string().regex(/^uploads\/[a-f0-9-]{36}\.(mp4|webm|mov)$/);
+const uniqueNames = (names: string[]) => new Set(names.map(n => n.toLowerCase())).size === names.length;
+
+export const newProductSchema = productFields.pick({
+  name: true, description: true, price: true, compareAtPrice: true, collectionId: true,
+}).extend({
+  publish: z.boolean(),
+  stock: z.number().int().min(0).max(100000),
+  models: z.array(variantSchema.shape.phoneModel).min(1, "Select at least one phone model.")
+    .refine(uniqueNames, "A phone model is listed twice."),
+  colours: z.array(z.object({
+    name: z.string().trim().min(1, "Enter a name for each colour.").max(40),
+    photoPath: imagePath.nullable(),
+  })).max(30).refine(list => uniqueNames(list.map(c => c.name)), "A colour is listed twice."),
+  photoPaths: z.array(imagePath).max(20),
+  videoPath: videoPath.nullable(),
+}).refine(validCompare, compareMessage).refine(d => d.photoPaths.length || d.colours.some(c => c.photoPath), "Add at least one photo.");

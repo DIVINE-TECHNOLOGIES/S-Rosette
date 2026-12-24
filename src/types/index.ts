@@ -33,6 +33,7 @@ export type ProductVariant = {
 };
 
 export type Product = {
+  videoUrl?: string | null;
   id: string;
   name: string;
   slug: string;

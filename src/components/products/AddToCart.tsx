@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { imagesForColour } from "@/lib/product-colours";
 import { useCart } from "@/components/cart/CartProvider";
 import { formatPaise, unitPrice } from "@/lib/money";
 import type { Product } from "@/types";
@@ -33,8 +34,8 @@ export function AddToCart({
       quantity: qty,
       name: product.name,
       slug: product.slug,
-      imageUrl,
-      phoneModel: selected.phoneModel,
+      imageUrl: selected.colour ? imagesForColour(product, selected.colour)[0]?.url ?? imageUrl : imageUrl,
+      phoneModel: selected.colour ? `${selected.phoneModel} — ${selected.colour}` : selected.phoneModel,
       unitPrice: price,
       maxQuantity: selected.stockQuantity,
     });
@@ -47,7 +48,11 @@ export function AddToCart({
 
   return (
     <div className="mt-6 space-y-4">
-      <p className="text-2xl">{formatPaise(price)}</p>
+      <p className="text-2xl">{formatPaise(price)}
+        {product.compareAtPrice != null && product.compareAtPrice > price && (
+          <del className="ml-2 text-base text-ink/60">{formatPaise(product.compareAtPrice)}</del>
+        )}
+      </p>
 
       <label className="block">
         <span className="mb-1 block text-sm">Phone model (required)</span>

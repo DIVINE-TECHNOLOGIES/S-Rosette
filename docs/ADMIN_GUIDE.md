@@ -2,9 +2,18 @@
 
 Sign in at `/admin`.
 
-**Add a product:** Products → New product → fill details → *Create draft*. Then upload images (first becomes primary), add a variant per phone model with stock, tick **Published**, Save. A product can't be published without a primary image.
+**Add a product** under Products → Add product.
 
-**Colours on product cards:** add a variant per phone model *and* colour (type the colour in the variant's Colour box, e.g. "Sage"). Shoppers then see colour dots on the product tile. To show the right photo for a colour, upload it and type the same colour name in the image's *Colour* box. The first two photos of a colour are used for the tile and its hover preview. Common names (Black, Sage, Blush, Sky, Navy…) get matching dots automatically; for any other name add a hex code, like `Dusty Rose #c9a0a0`.
+1. Enter a name, optional description and collection. Enter the selling price in rupees. Add a higher old price to show it crossed out.
+2. Choose photos, putting the cover first. You can include one video up to 30 MB. MP4 is recommended.
+3. If there are colours, add each name and an optional matching photo. You need at least one photo overall.
+4. Search for a company or model. Expand a company to tick models or select all visible matches. For an unlisted phone, type its full name and press Add.
+5. Set stock per combination. Two colours and three models with five pieces each give 30 pieces total. Check the total before saving.
+6. Leave **Show on the website right away** checked to publish, or uncheck it for a draft. Press the save button once and keep the page open until you see the product list.
+
+**Remove a product** with Delete on the product list. Confirm its name carefully. This permanently removes its variants and media while preserving past order details. To hide it temporarily, open it and choose Archive product.
+
+**Colours on product cards:** the form creates a variant for every selected phone and colour. Shoppers then see colour dots on the product tile. To show the right photo for a colour, upload it and type the same colour name in the image's *Colour* box. The first two photos of a colour are used for the tile and its hover preview. Common names (Black, Sage, Blush, Sky, Navy…) get matching dots automatically; for any other name add a hex code, like `Dusty Rose #c9a0a0`.
 
 **Quick view:** hovering a product tile shows a *Quick view* button (always visible on phones) where shoppers can pick colour and phone model and add to cart without leaving the page.
 

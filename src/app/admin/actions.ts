@@ -1,16 +1,17 @@
 "use server";
 
+import { z } from "zod";
 import { randomUUID } from "node:crypto";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin/auth";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { PRODUCT_IMAGE_BUCKET, PRODUCT_VIDEO_BUCKET, isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSessionClient } from "@/lib/supabase/server";
 import {
   ALLOWED_IMAGE_TYPES,
   MAX_IMAGE_BYTES,
   collectionSchema,
-  productSchema,
+  productSchema, newProductSchema, imagePath, videoPath,
   rupeesToPaise,
   variantSchema,
 } from "@/lib/validation/admin";
@@ -66,7 +67,7 @@ export async function logoutAction() {
   redirect("/admin/login");
 }
 function slugBase(name: string): string {
-  const s = name.toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70);
+  const s = name.toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70).replace(/-$/, "");
   return s || "item";
 }
 async function uniqueSlug(supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"], table: "products" | "collections", name: string): Promise<string> {
@@ -99,7 +100,6 @@ function productRow(d: NonNullable<ReturnType<typeof parseProduct>["data"]>) {
   const compare = d.compareAtPrice ? rupeesToPaise.safeParse(d.compareAtPrice) : null;
   return {
     name: d.name,
-    slug: d.slug,
     short_description: d.shortDescription ?? null,
     description: d.description ?? null,
     price: d.price,
@@ -111,17 +111,75 @@ function productRow(d: NonNullable<ReturnType<typeof parseProduct>["data"]>) {
   };
 }
 
-export async function createProductAction(formData: FormData) {
+export type UploadRequest = { kind: "image" | "video"; type: string; size: number };
+
+export async function createUploadTicketsAction(files: UploadRequest[]) {
   const { supabase } = await requireAdmin();
-  const parsed = parseProduct(formData);
-  if (!parsed.success) back("/admin/products/new", "error", parsed.error.issues[0].message);
-  const row = productRow(parsed.data!);
-  // A brand-new product has no image yet, so it is always created as a draft.
-  const slug = await uniqueSlug(supabase, "products", parsed.data!.name);
-const { data, error } = await supabase.from("products").insert({ ...row, slug, is_published: false }).select("id").single();
-  if (error) back("/admin/products/new", "error", dbMessage(error.message));
+  const parsed = z.array(z.object({
+    kind: z.enum(["image", "video"]), type: z.string(), size: z.number().int().positive(),
+  })).min(1).max(51).safeParse(files);
+  if (!parsed.success) return { ok: false as const, error: "Check the number and size of the files." };
+
+  const tickets = [];
+  for (const file of parsed.data) {
+    const video = file.kind === "video";
+    const types: readonly string[] = video ? ["video/mp4", "video/webm", "video/quicktime"] : ALLOWED_IMAGE_TYPES;
+    if (!types.includes(file.type) || file.size > (video ? 30 * 1024 * 1024 : MAX_IMAGE_BYTES)) {
+      return { ok: false as const, error: video
+        ? "Choose an MP4, WebM or MOV video up to 30 MB."
+        : "Choose JPEG, PNG, WebP or AVIF photos up to 5 MB each after resizing." };
+    }
+    const bucket = video ? PRODUCT_VIDEO_BUCKET : PRODUCT_IMAGE_BUCKET;
+    const ext = file.type === "video/quicktime" ? "mov" : file.type.split("/")[1];
+    const path = `uploads/${randomUUID()}.${ext}`;
+    const { data, error } = await supabase.storage.from(bucket).createSignedUploadUrl(path);
+    if (error) return { ok: false as const, error: "Could not start the upload. Check storage settings and try again." };
+    tickets.push({ bucket, path, token: data.token });
+  }
+  return { ok: true as const, tickets };
+}
+
+export async function createFullProductAction(input: z.input<typeof newProductSchema>) {
+  const { supabase } = await requireAdmin();
+  const result = newProductSchema.safeParse(input);
+  if (!result.success) return { ok: false as const, error: result.error.issues[0].message };
+  const d = result.data;
+  const slug = await uniqueSlug(supabase, "products", d.name);
+  const details = productRow({ ...d, slug, isPublished: d.publish, isFeatured: false });
+  const { error } = await supabase.rpc("create_full_product", {
+    details: { ...details, slug, video_path: d.videoPath },
+    models: d.models, colours: d.colours.map(c => c.name), stock: d.stock,
+    photos: [
+      ...d.photoPaths.map(path => ({ path })),
+      ...d.colours.flatMap(c => c.photoPath ? [{ path: c.photoPath, colour: c.name }] : []),
+    ],
+  });
+  if (error) return { ok: false as const, error: error.code === "PGRST202"
+    ? "The product editor database migration is missing." : dbMessage(error.message) };
   refreshStorefront();
-  redirect(`/admin/products/${data!.id}?ok=${encodeURIComponent("Product created. Add images and variants, then publish.")}`);
+  return { ok: true as const, published: d.publish };
+}
+
+export async function deleteProductAction(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = str(formData, "id");
+  const path = "/admin/products";
+  const { data: product } = await supabase.from("products")
+    .select("name, video_path, product_images(storage_path)").eq("id", id).single();
+  if (!product) return back(path, "error", "Could not load this product. Refresh and try again.");
+  const { error } = await supabase.from("products").delete().eq("id", id).select("id").single();
+  if (error) return back(path, "error", dbMessage(error.message));
+  refreshStorefront();
+  const images = product.product_images.map(i => i.storage_path as string)
+    .filter(p => !p.startsWith("/") && !/^https?:/i.test(p));
+  const cleanup = await Promise.allSettled([
+    ...(images.length ? [supabase.storage.from(PRODUCT_IMAGE_BUCKET).remove(images)] : []),
+    ...(product.video_path ? [supabase.storage.from(PRODUCT_VIDEO_BUCKET).remove([product.video_path])] : []),
+  ]);
+  if (cleanup.some(r => r.status === "rejected" || r.value.error)) {
+    return back(path, "error", "Product deleted. Some media files could not be removed from storage.");
+  }
+  back(path, "ok", `Deleted “${product.name}”.`);
 }
 
 export async function updateProductAction(formData: FormData) {
@@ -194,42 +252,35 @@ export async function updateVariantAction(formData: FormData) {
 }
 
 /* --------------------------------------------------------------- images */
-export async function uploadImageAction(formData: FormData) {
+export async function addUploadedPhotosAction(productId: string, photos: { path: string; colour: string }[]) {
   const { supabase } = await requireAdmin();
-  const productId = str(formData, "productId");
-  const path = `/admin/products/${productId}`;
-  const files = formData.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
-  if (files.length === 0) back(path, "error", "Choose at least one image.");
-
-  const { data: existing } = await supabase.from("product_images").select("sort_order, is_primary").eq("product_id", productId);
-  let order = Math.max(-1, ...(existing ?? []).map((i) => i.sort_order)) + 1;
-  let hasPrimary = (existing ?? []).some((i) => i.is_primary);
-
-  for (const file of files) {
-    if (!(ALLOWED_IMAGE_TYPES as readonly string[]).includes(file.type)) back(path, "error", "Only JPEG, PNG, WebP or AVIF images are allowed.");
-    if (file.size > MAX_IMAGE_BYTES) back(path, "error", "Each image must be 5 MB or smaller.");
-
-    const ext = file.type.split("/")[1];
-    const storagePath = `${productId}/${randomUUID()}.${ext}`;
-    const { error: upErr } = await supabase.storage.from("product-images").upload(storagePath, file, { contentType: file.type });
-    if (upErr) back(path, "error", "Upload failed. Please try again.");
-
-    const { error } = await supabase.from("product_images").insert({
-      product_id: productId,
-      storage_path: storagePath,
-      alt_text: str(formData, "altText") || null,
-      colour: str(formData, "colour").trim().slice(0, 40) || null,
-      sort_order: order++,
-      is_primary: !hasPrimary,
-    });
-    if (error) {
-      await supabase.storage.from("product-images").remove([storagePath]);
-      back(path, "error", dbMessage(error.message));
-    }
-    hasPrimary = true;
-  }
+  const parsed = z.array(z.object({ path: imagePath, colour: z.string().trim().max(40) })).min(1).max(51).safeParse(photos);
+  if (!parsed.success) return { ok: false, error: "Check the photos and colour name (up to 40 characters)." };
+  const { data } = await supabase.from("product_images").select("sort_order,is_primary").eq("product_id", productId);
+  if (!data) return { ok: false, error: "Could not load existing photos." };
+  const start = Math.max(-1, ...data.map(i => i.sort_order)) + 1;
+  const { error } = await supabase.from("product_images").insert(parsed.data.map((p, i) => ({
+    product_id: productId, storage_path: p.path, colour: p.colour || null,
+    sort_order: start + i, is_primary: i === 0 && !data.some(row => row.is_primary),
+  })));
+  if (error) return { ok: false, error: dbMessage(error.message) };
   refreshStorefront();
-  back(path, "ok", "Image uploaded.");
+  return { ok: true };
+}
+
+export async function setProductVideoAction(id: string, path: string | null) {
+  const { supabase } = await requireAdmin();
+  if (!videoPath.nullable().safeParse(path).success) return { ok: false, error: "Invalid video." };
+  const { data } = await supabase.from("products").select("video_path").eq("id", id).single();
+  if (!data) return { ok: false, error: "Could not load this product." };
+  const { error } = await supabase.from("products").update({ video_path: path }).eq("id", id).select("id").single();
+  if (error) return { ok: false, error: dbMessage(error.message) };
+  refreshStorefront();
+  if (data.video_path && data.video_path !== path) {
+    const removed = await supabase.storage.from(PRODUCT_VIDEO_BUCKET).remove([data.video_path]);
+    if (removed.error) return { ok: false, error: "Saved, but the old video remains in storage." };
+  }
+  return { ok: true };
 }
 
 export async function updateImageAction(formData: FormData) {

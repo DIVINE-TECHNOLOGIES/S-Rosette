@@ -10,7 +10,8 @@ function Butterfly({ size, top, bottom, delay = 0 }: { size: number; top: string
     <g className="wing" style={{ animationDelay: `${delay}s` }}>
       <path d="M30 25 C37 4 58 1 56 17 C55 27 42 30 30 27 Z" fill={top} />
       <path d="M30 27 C42 30 52 37 46 46 C40 51 32 41 30 30 Z" fill={bottom} />
-      <circle cx="48" cy="14" r="3" fill="#fff" opacity=".55" />
+      <circle cx="41" cy="22" r="2.4" fill="#fffdfb" stroke="#cdb7bd" strokeWidth=".5" />
+      <circle cx="40.4" cy="21.3" r=".8" fill="#fff" />
     </g>
   );
   return (
@@ -51,15 +52,15 @@ export function WelcomeIntro({ name }: { name: string }) {
     <div className="welcome" role="presentation" onClick={dismiss}>
       <div className="welcome-inner">
         <p className="hand welcome-hello">Welcome to</p>
-        <h1 className="welcome-name font-display">{name}</h1>
+        <p className="welcome-name font-display">{name}</p>
         <p className="welcome-line">Handcrafted, one at a time</p>
       </div>
 
-      <span className="bf bf-a"><Butterfly size={64} top="#ecbdc3" bottom="#dd9fa8" /></span>
-      <span className="bf bf-b"><Butterfly size={48} top="#f3d7a0" bottom="#e9c08a" delay={0.1} /></span>
-      <span className="bf bf-c"><Butterfly size={56} top="#a9bf9f" bottom="#8fa58a" delay={0.05} /></span>
-      <span className="bf bf-a" style={{ animationDelay: "0.5s", marginTop: "-14vh" }}><Butterfly size={34} top="#f6d9d4" bottom="#ecbdc3" delay={0.15} /></span>
-      <span className="bf bf-b" style={{ animationDelay: "0.8s", marginTop: "12vh" }}><Butterfly size={40} top="#dd9fa8" bottom="#b9707a" /></span>
+      <span className="bf bf-a"><Butterfly size={64} top="#f7b6c8" bottom="#ea8fab" /></span>
+      <span className="bf bf-b"><Butterfly size={48} top="#f9cdd8" bottom="#f1a3b8" delay={0.1} /></span>
+      <span className="bf bf-c"><Butterfly size={56} top="#f4a9bd" bottom="#d96f8f" delay={0.05} /></span>
+      <span className="bf bf-a" style={{ animationDelay: "0.5s", marginTop: "-14vh" }}><Butterfly size={34} top="#fbd9e0" bottom="#f3b2c4" delay={0.15} /></span>
+      <span className="bf bf-b" style={{ animationDelay: "0.8s", marginTop: "12vh" }}><Butterfly size={40} top="#e98aa6" bottom="#b84b6b" /></span>
 
       <button type="button" className="welcome-skip" onClick={dismiss}>Skip</button>
     </div>

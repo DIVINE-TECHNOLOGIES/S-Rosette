@@ -40,7 +40,7 @@ export default async function ProductPage({ params }: Props) {
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-10">
       <div className="grid gap-10 md:grid-cols-2">
-        <Gallery images={product.images} name={product.name} />
+        <Gallery videoUrl={product.videoUrl} images={product.images} name={product.name} />
         <div>
           <h1 className="text-4xl">{product.name}</h1>
           {product.shortDescription && <p className="mt-2">{product.shortDescription}</p>}

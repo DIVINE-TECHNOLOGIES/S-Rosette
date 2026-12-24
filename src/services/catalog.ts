@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { demoCollections, demoProducts } from "@/lib/demo-data";
 import { createPublicClient } from "@/lib/supabase/public";
-import { isSupabaseConfigured, storagePublicUrl } from "@/lib/supabase/config";
+import { isSupabaseConfigured, storagePublicUrl, storageVideoUrl } from "@/lib/supabase/config";
 import type { Collection, Product } from "@/types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -20,6 +20,7 @@ function mapProduct(row: any): Product {
     isFeatured: row.is_featured,
     isPublished: row.is_published,
     createdAt: row.created_at,
+    videoUrl: row.video_path ? storageVideoUrl(row.video_path) : null,
     images: (row.product_images ?? [])
       .map((i: any) => ({
         id: i.id,

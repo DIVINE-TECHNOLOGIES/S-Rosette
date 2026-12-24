@@ -1,13 +1,14 @@
+import { MediaManager } from "@/components/admin/MediaManager";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Flash } from "@/components/admin/Flash";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { requireAdmin } from "@/lib/admin/auth";
 import { formatPaise } from "@/lib/money";
-import { storagePublicUrl } from "@/lib/supabase/config";
+import { storagePublicUrl, storageVideoUrl } from "@/lib/supabase/config";
 import {
   addVariantAction, archiveProductAction, deleteImageAction, setPrimaryImageAction,
-  updateImageAction, updateProductAction, updateVariantAction, uploadImageAction,
+  updateImageAction, updateProductAction, updateVariantAction,
 } from "../../../actions";
 
 export default async function EditProduct({ params, searchParams }: {
@@ -45,16 +46,10 @@ export default async function EditProduct({ params, searchParams }: {
         {!p.is_published && <p className="mt-2 text-xs">Preview: publish to view it on the storefront, or unpublish again afterwards.</p>}
       </section>
 
-      <section className="mt-12"><h2 className="mb-3 text-2xl">Images</h2>
-        <form action={uploadImageAction} className="mb-6 flex flex-wrap items-end gap-3">
-          <input type="hidden" name="productId" value={p.id} />
-          <label><span className="mb-1 block text-sm">Add images (JPEG/PNG/WebP/AVIF, ≤5 MB)</span>
-            <input type="file" name="files" multiple accept="image/jpeg,image/png,image/webp,image/avif" required className="field" /></label>
-          <label><span className="mb-1 block text-sm">Alt text</span><input name="altText" className="field" /></label>
-          <label><span className="mb-1 block text-sm">Colour shown (optional)</span><input name="colour" placeholder="e.g. Sage" className="field" /></label>
-          <button className="btn" type="submit">Upload</button>
-        </form>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="mt-12"><h2 className="mb-3 text-2xl">Photos &amp; video</h2>
+        {p.video_path && <video controls playsInline preload="metadata" className="mb-4 max-h-80 max-w-full" src={storageVideoUrl(p.video_path)} />}
+        <MediaManager productId={p.id} hasVideo={!!p.video_path} />
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {images.map((i) => (
             <li key={i.id} className="border border-line p-3">
               <div className="relative aspect-[4/5] bg-cream">

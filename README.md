@@ -27,7 +27,7 @@ Without Supabase the storefront runs on labelled demo data (`src/lib/demo-data.t
 
 No gateway is used. Full details, migration steps and the file list are in [`docs/PAYMENTS.md`](docs/PAYMENTS.md).
 
-1. Run all migrations (`20261129000005_manual_payments.sql` replaces the old Razorpay schema; `20261201000006_image_colours.sql` adds the optional colour tag on product images; `20261204000007_site_content.sql` adds editable website content).
+1. Run all migrations (`20261129000005_manual_payments.sql` replaces the old Razorpay schema; `20261201000006_image_colours.sql` adds the optional colour tag on product images; `20261204000007_site_content.sql` adds editable website content). Apply `20261223000008_product_editor.sql` before using the one-page product form or deleting products. It adds the video bucket, storage policies and transactional product creation.
 2. Admin → **Settings** → enter your UPI ID + business name, optionally upload your QR, add instructions, and switch **UPI** on. **COD** can be switched on/off there too. UPI stays off until configured.
 3. Customers choose UPI or COD at checkout. For UPI they pay by QR/UPI link, then enter the UTR (and optionally a screenshot). The order stays **unpaid** until you open Admin → **Payments** and approve it after checking your bank/UPI app.
 
