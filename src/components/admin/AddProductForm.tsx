@@ -54,7 +54,7 @@ export function AddProductForm({ collections }: { collections: Collection[] }) {
   const toggleAll = (list: string[]) => setModels((s) => { const n = new Set(s); const all = list.every((m) => n.has(m)); list.forEach((m) => (all ? n.delete(m) : n.add(m))); return n; });
   const addCustom = () => { const v = custom.trim(); if (v) { setModels((s) => new Set(s).add(v)); setCustom(""); } };
 
-  function submit(e: React.FormEvent) {
+  function submit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
     if (!name.trim()) return setError("Please enter the product name.");
@@ -69,16 +69,16 @@ export function AddProductForm({ collections }: { collections: Collection[] }) {
     const amount = /^\d+(\.\d{1,2})?$/;
     if (!amount.test(price.trim()) || Number(price) <= 0 || Number(price) > 1000000) return setError("Enter a selling price between ₹0.01 and ₹10,00,000.");
     if (compare.trim() && (!amount.test(compare.trim()) || Number(compare) <= Number(price) || Number(compare) > 1000000)) return setError("Enter an old price higher than the selling price, up to ₹10,00,000, or leave it blank.");
+    setBusy("Uploading files… please keep this page open.");
     start(async () => {
       try {
-        setBusy("Uploading files… please keep this page open.");
         const items = [
           ...photos.map((file) => ({ file, kind: "image" as const })),
           ...cols.filter((c) => c.photo).map((c) => ({ file: c.photo as File, kind: "image" as const })),
           ...(video ? [{ file: video, kind: "video" as const }] : []),
         ];
         const up = await uploadFiles(items);
-        if (!up.ok) { setBusy(""); return setError(up.error); }
+        if (!up.ok) return setError(up.error);
         let i = 0;
         const photoPaths = photos.map(() => up.paths[i++]);
         const colourInput = cols.map((c) => ({ name: c.name.trim(), photoPath: c.photo ? up.paths[i++] : null }));
@@ -88,12 +88,12 @@ export function AddProductForm({ collections }: { collections: Collection[] }) {
           name, description, price, compareAtPrice: compare, collectionId, publish,
           stock: Number(stock || 0), models: [...models], colours: colourInput, photoPaths, videoPath,
         });
-        setBusy("");
         if (!res.ok) return setError(res.error);
         router.push(`/admin/products?ok=${encodeURIComponent(res.published ? `"${name}" is now live on the website.` : `"${name}" was saved (hidden from the website).`)}`);
       } catch {
-        setBusy("");
         setError("Connection lost. Check Products before trying again.");
+      } finally {
+        setBusy("");
       }
     });
   }
